@@ -229,7 +229,8 @@
         // くっついている書名は切り落とす
         var book = titleParts()[1];
         var flatBook = book.replace(/[\s　]/g, '');
-        var all = document.querySelectorAll('h1,h2,h3,h4,h5,h6');
+        // 平和メッセージは節の見出しが <span class="subheading">（<h2> 相当として拾う。2026-11-29）
+        var all = document.querySelectorAll('h1,h2,h3,h4,h5,h6,span.subheading');
         Array.prototype.forEach.call(all, function (h) {
             if (h.closest(NOT_BODY) || h.classList.contains('page-title')) return;
             var t = clean(h);
@@ -240,7 +241,7 @@
                 flat.slice(-flatBook.length) === flatBook) {
                 t = t.replace(/[\s　]*[\/／][\s　]*[^\/／]*$/, '').trim() || t;
             }
-            heads.push({ el: h, level: +h.tagName.substring(1), text: t, isTitle: !!isTitle });
+            heads.push({ el: h, level: /^H\d$/.test(h.tagName) ? +h.tagName.substring(1) : 2, text: t, isTitle: !!isTitle });
         });
         // ページの頭では、同じ節の名前が二度書いてあることがある（<h1> が <title> の
         // 写しで、少し下に同じ名前が <h2> で入る。題の方は切れていることもある）。

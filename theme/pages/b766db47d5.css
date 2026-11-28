@@ -6,6 +6,7 @@
             min-height: 100vh;
             color: #e0e0e0;
             padding: 2rem 1rem;
+            font-size: 1.25rem; /* 原理講論（dp/）と同じ 20px。無いと 16px で小さかった（2026-11-29） */
             line-height: 1.9;
         }
         body::before {
