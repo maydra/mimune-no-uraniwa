@@ -63,7 +63,7 @@
   "logo": "https://maydra.github.io/mimune-no-uraniwa/favicon.png"
 }
 </script>
-    <link rel="stylesheet" href="theme/home.css?v=202611292300">
+    <link rel="stylesheet" href="theme/home.css?v=202611292330">
     <link rel="stylesheet" href="theme/style.css?v=202610282236">
 </head>
 
@@ -122,6 +122,7 @@
             <div class="search-links">
                 <a href="search-all.html" class="search-btn">🔍 くわしく検索</a>
                 <a href="gacha.html" class="search-btn">🎲 み言をランダムに見る</a>
+                <a href="jisho/index.html" class="search-btn">📖 原理用語辞典</a>
             </div>
             <p class="tenreki-today" id="tenreki-today" title="天暦は韓国の陰暦で計算した日付です"></p>
             <script>
@@ -153,28 +154,44 @@
         </header>
 
         <main>
-        <!-- 本ではなく礼拝で使う道具なので、主要文献から出して本の一覧の上に別枠で置く（2026-11-29） -->
-        <a class="worship-card" href="shikishidai/index.html">
-            <span class="worship-icon" aria-hidden="true">🕯️</span>
-            <span class="worship-body">
-                <span class="worship-title">家庭礼拝の式次第<span class="worship-tag">試験中</span></span>
-                <span class="worship-desc">司会者と祈祷者の名前を入れると、式次第を大画面に縦書きで映せます</span>
-            </span>
-            <span class="worship-go" aria-hidden="true">▶</span>
-        </a>
+        <!-- 礼拝で使うもの（2026-11-29。成婚問答は礼拝では使わないので主要文献に残した）。読む本（主要文献）とは使い方が違うので、本の一覧の上に別枠でまとめる。
+             原理用語辞典は「調べる道具」なので検索のボタンの並びへ移した -->
+        <section class="worship" aria-labelledby="worship-h">
+            <h2 id="worship-h" class="worship-h">礼拝で使う</h2>
+            <div class="worship-grid">
+                <a class="worship-card" href="shikishidai/index.html">
+                    <span class="worship-icon" aria-hidden="true">🕯️</span>
+                    <span class="worship-body">
+                        <span class="worship-title">家庭礼拝の式次第<span class="worship-tag">試験中</span></span>
+                        <span class="worship-desc">名前を入れて、大画面に縦書きで映せます</span>
+                    </span>
+                </a>
+                <a class="worship-card" href="family_pledge.html">
+                    <span class="worship-icon" aria-hidden="true">📜</span>
+                    <span class="worship-body">
+                        <span class="worship-title">家庭盟誓／年頭標語</span>
+                        <span class="worship-desc">訓読会モードで1項目ずつ大きく映せます</span>
+                    </span>
+                </a>
+                <a class="worship-card" href="seika/index.html">
+                    <span class="worship-icon" aria-hidden="true">🎵</span>
+                    <span class="worship-body">
+                        <span class="worship-title">聖歌<span class="worship-tag">試験中</span></span>
+                        <span class="worship-desc">ハングルの読みと日本語の歌詞つき</span>
+                    </span>
+                </a>
+            </div>
+        </section>
         <div class="content-grid">
 <details class="section-card featured-section" open>
 <summary><h2>主要文献</h2></summary>
 <ul class="links-list">
 <li><a href="dp/index.html">原理講論</a></li>
 <li><a href="taiyaku/genri_genbon/index.html">原理原本（日・韓）</a></li>
-<li><a href="jisho/index.html">原理用語辞典（日・韓・英）</a></li>
-<li><a href="family_pledge.html">家庭盟誓／年頭標語</a></li>
 <li><a href="seikonmondou/20120324_seikon_mondou.html">成婚問答（聖婚問答）</a></li>
 <li><a href="Bible_out/index.html">聖書</a></li>
 <li><a href="peacemessage/index.html">平和神経／平和メッセージ</a></li>
 <li><a href="heiwa_sekaijin/index.html">平和を愛する世界人として</a></li>
-<li><a href="seika/index.html">聖歌（試験中）</a></li>
 </ul>
 </details>
 <details class="section-card hachidai">

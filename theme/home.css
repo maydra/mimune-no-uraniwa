@@ -557,15 +557,40 @@ h2::after {
     text-underline-offset: 0.2em;
 }
 
-/* 本の一覧の上の「家庭礼拝の式次第」（2026-11-29）。本ではなく礼拝で使う道具なので、主要文献とは別の枠にする */
+/* 本の一覧の上の「礼拝で使う」（2026-11-29）。式次第・家庭盟誓・聖歌の3つ。
+   読む本（主要文献）とは使い方が違うので別枠にし、ろうそく色で分ける */
+.worship {
+    max-width: 1100px;
+    margin: 0 auto 1.4rem;
+}
+
+.worship-h {
+    font-size: 1.15rem;
+    margin: 0 0 0.6rem 0.2rem;
+    color: #f0c27a;
+}
+
+.worship-h::before {
+    color: #f0b45a;
+}
+
+/* 開閉の印は本の一覧（スマホ）のためのもの。ここは開け閉めしない */
+.worship-h::after {
+    display: none;
+}
+
+.worship-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.7rem;
+}
+
 .worship-card {
     display: flex;
     align-items: center;
-    gap: 1rem;
-    max-width: 640px;
-    margin: 0 auto 1.25rem;
-    padding: 0.9rem 1.3rem;
-    border-radius: 16px;
+    gap: 0.9rem;
+    padding: 0.8rem 1.1rem;
+    border-radius: 14px;
     background: rgba(240, 180, 90, 0.12);
     border: 1px solid rgba(240, 180, 90, 0.4);
     color: #f3e6d2;
@@ -577,7 +602,7 @@ h2::after {
 }
 
 .worship-icon {
-    font-size: 1.8rem;
+    font-size: 1.6rem;
     line-height: 1;
     flex: 0 0 auto;
 }
@@ -586,11 +611,10 @@ h2::after {
     display: flex;
     flex-direction: column;
     min-width: 0;
-    flex: 1 1 auto;
 }
 
 .worship-title {
-    font-size: 1.2rem;
+    font-size: 1.1rem;
     font-weight: 700;
     color: #fff;
     line-height: 1.5;
@@ -601,7 +625,7 @@ h2::after {
     margin-left: 0.6em;
     padding: 0 0.6em;
     border-radius: 999px;
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: 600;
     vertical-align: 0.15em;
     border: 1px solid rgba(240, 180, 90, 0.6);
@@ -609,14 +633,13 @@ h2::after {
 }
 
 .worship-desc {
-    font-size: 0.92rem;
+    font-size: 0.88rem;
     opacity: 0.8;
-    line-height: 1.6;
+    line-height: 1.55;
 }
 
-.worship-go {
-    flex: 0 0 auto;
-    opacity: 0.6;
+body.light-mode .worship-h {
+    color: #9a6a1c;
 }
 
 body.light-mode .worship-card {
@@ -639,13 +662,34 @@ body.light-mode .worship-tag {
 }
 
 @media (max-width: 768px) {
-    .worship-card {
-        margin-bottom: 0.8rem;
-        padding: 0.8rem 1rem;
-        gap: 0.8rem;
+    .worship {
+        margin-bottom: 0.9rem;
     }
 
-    .worship-title {
-        font-size: 1.1rem;
+    .worship-grid {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
     }
+
+    .worship-card {
+        padding: 0.7rem 0.95rem;
+        gap: 0.8rem;
+    }
+}
+
+/* theme/style.css がリンクと h2 の色を !important で決めているので、この枠だけ上書きする */
+body.dark-mode .worship-card {
+    color: #f3e6d2 !important;
+}
+
+body.dark-mode .worship-h {
+    color: #f0c27a !important;
+}
+
+body.light-mode .worship-card {
+    color: #5a4320 !important;
+}
+
+body.light-mode .worship-h {
+    color: #9a6a1c !important;
 }
