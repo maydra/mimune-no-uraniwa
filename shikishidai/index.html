@@ -199,11 +199,14 @@ body.present .stagecol { height: 100%; align-items: center; justify-content: cen
 body.present .frame { width: min(100vw, 177.78vh); height: auto; border-radius: 0; box-shadow: none; }
 .exit {
   position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(10px + env(safe-area-inset-right, 0px));
-  opacity: 0; transition: opacity .3s; font-size: 12px; padding: 5px 10px; background: rgba(20,26,46,.8);
+  opacity: 0; transition: opacity .3s; gap: 6px; z-index: 10;
 }
-body.present .exit { display: block; }
-body.present .exit:hover, body.present .exit:focus-visible { opacity: 1; }
+.exit button { font-size: 12px; padding: 5px 10px; background: rgba(20,26,46,.8); }
+body.present .exit { display: flex; }
+body.present .exit:hover, body.present .exit:focus-within { opacity: 1; }
+body.present.inwin { position: fixed; inset: 0; }
 body:not(.present) .exit { display: none; }
+.exit button[hidden] { display: none; }
 
 @media (prefers-reduced-motion: reduce) { .it { transition: none; } }
 </style>
@@ -260,7 +263,7 @@ body:not(.present) .exit { display: none; }
       <span class="gt">表示</span>
       <div class="checks">
         <label><input type="checkbox" id="optMokuto" checked>黙祷</label>
-        <label><input type="checkbox" id="optMotto" checked>年頭標語の枠</label>
+        <label><input type="checkbox" id="optMotto">年頭標語の枠</label>
         <label><input type="checkbox" id="optRuby" checked>ふりがな</label>
         <label><input type="checkbox" id="optShare" checked>★感想共有</label>
       </div>
@@ -291,7 +294,7 @@ body:not(.present) .exit { display: none; }
     </div>
   </div>
 </div>
-<button type="button" class="exit" id="exit">表示を終える（Esc）</button>
+<div class="exit"><button type="button" id="screen"></button><button type="button" id="exit">表示を終える（Esc）</button></div>
 
 <script>
 (() => {
@@ -332,6 +335,7 @@ body:not(.present) .exit { display: none; }
     fields.forEach((f) => s[f] = $(f).value);
     checks.forEach((c) => s[c] = $(c).checked);
     s.dir = dir;
+    s.mottoOff = 1;
     return s;
   };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state())); } catch (e) {} };
@@ -343,6 +347,8 @@ body:not(.present) .exit { display: none; }
     if (s) {
       fields.forEach((f) => { if (typeof s[f] === 'string' && f !== 'date') $(f).value = s[f]; });
       checks.forEach((c) => { if (typeof s[c] === 'boolean') $(c).checked = s[c]; });
+      // 年頭標語の枠は既定で出さない（2026-11-29）。前に保存した「出す」は一度だけ外す
+      if (!s.mottoOff) $('optMotto').checked = false;
       if (s.dir === 'h' || s.dir === 'v') dir = s.dir;
       if ($('motto').value === OLD_MOTTO) $('motto').value = DEFAULT_MOTTO;
       // 日付は毎回「今日」から。前回の天暦の手入力は日付が変わると合わないので捨てる
@@ -450,20 +456,22 @@ body:not(.present) .exit { display: none; }
     nodes.forEach((t) => { if (/[0-9０-９]/.test(t.nodeValue)) t.nodeValue = t.nodeValue.replace(/[0-9０-９]+/g, kanNum); });
   }
 
-  // 舞台に収まるまで文字を小さくする
+  // 舞台に収まるかぎり大きな字にする（二分探索）
   function fit() {
     const stage = $('stage'), body = stage.querySelector('.body'), list = $('list');
     const h = $('frame').clientHeight;
     if (!h) return;
-    let fs = (dir === 'v' ? 5.4 : 5.0);
     const over = () => dir === 'v'
       ? list.scrollWidth > body.clientWidth + 1 || list.scrollHeight > body.clientHeight + 1
       : list.scrollHeight > body.clientHeight + 1;
-    for (let k = 0; k < 40; k++) {
-      stage.style.setProperty('--fs', (fs * h / 100) + 'px');
-      if (!over()) break;
-      fs -= 0.12;
+    const set = (fs) => stage.style.setProperty('--fs', (fs * h / 100) + 'px');
+    let lo = 2, hi = 12;
+    for (let k = 0; k < 14; k++) {
+      const mid = (lo + hi) / 2;
+      set(mid);
+      if (over()) hi = mid; else lo = mid;
     }
+    set(lo);
     if (dir === 'v') {
       // 縦書きのリストは右寄せ（右から読み始める）
       list.style.marginLeft = 'auto';
@@ -485,12 +493,32 @@ body:not(.present) .exit { display: none; }
   $('dirH').onclick = () => setDir('h');
 
   let wake = null;
-  async function present(on) {
-    document.body.classList.toggle('present', on);
+  // 全画面にするか、ブラウザのウィンドウの中いっぱいに出すか（2026-11-29）。選んだ方を覚える
+  const canFull = !!document.documentElement.requestFullscreen;
+  let wantFull = canFull;
+  try { if (localStorage.getItem('shikishidai.screen') === 'window') wantFull = false; } catch (e) {}
+  const screenLabel = () => { $('screen').textContent = wantFull ? 'ウィンドウ内にする' : '全画面にする'; $('screen').hidden = !canFull; };
+  let leaving = false;   // 自分で全画面を抜けるときは表示を終えない
+  async function setFull(on) {
     try {
       if (on && !document.fullscreenElement) await document.documentElement.requestFullscreen();
-      if (!on && document.fullscreenElement) await document.exitFullscreen();
+      if (!on && document.fullscreenElement) { leaving = true; await document.exitFullscreen(); }
     } catch (e) {}
+    leaving = false;
+  }
+  $('screen').onclick = async () => {
+    wantFull = !wantFull;
+    try { localStorage.setItem('shikishidai.screen', wantFull ? 'full' : 'window'); } catch (e) {}
+    screenLabel();
+    document.body.classList.toggle('inwin', !wantFull);
+    await setFull(wantFull);
+    requestAnimationFrame(render);
+  };
+  screenLabel();
+  async function present(on) {
+    document.body.classList.toggle('present', on);
+    document.body.classList.toggle('inwin', on && !wantFull);
+    await setFull(on && wantFull);
     try {
       if (on && navigator.wakeLock) wake = await navigator.wakeLock.request('screen');
       if (!on && wake) { await wake.release(); wake = null; }
@@ -499,7 +527,7 @@ body:not(.present) .exit { display: none; }
   }
   $('present').onclick = () => present(true);
   $('exit').onclick = () => present(false);
-  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('present')) present(false); });
+  document.addEventListener('fullscreenchange', () => { if (!leaving && !document.fullscreenElement && document.body.classList.contains('present') && wantFull) present(false); requestAnimationFrame(render); });
 
   document.addEventListener('keydown', (e) => {
     if (e.target.matches('input, textarea, select')) return;
@@ -515,6 +543,7 @@ body:not(.present) .exit { display: none; }
     try { localStorage.removeItem(KEY); } catch (e) {}
     fields.forEach((f) => $(f).value = '');
     checks.forEach((c) => $(c).checked = true);
+    $('optMotto').checked = false;
     $('kind').value = '家庭礼拝'; $('sermonKind').value = 'both';
     $('motto').value = DEFAULT_MOTTO; $('date').value = todayISO();
     cur = -1; render();
