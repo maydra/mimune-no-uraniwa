@@ -791,7 +791,10 @@
     // 字はページの本文から写すので、本文を直せばここも変わる。
     var KD_NUMS = [['일', 'イル'], ['이', 'イー'], ['삼', 'サム'], ['사', 'サー'], ['오', 'オー'], ['육', 'ユク'], ['칠', 'チル'], ['팔', 'パル']];
     var KUNDOKU = {
-        family_pledge: { slides: '.container .section', part: '.line', alt: '.jpitem', mainLang: '韓国語', altLang: '日本語', ruby: true, nums: KD_NUMS },
+        // 家庭盟誓の8枚（main）と年頭標語の枚（label。data-kd-label の付いた枚）は、言葉を別々に選ぶ。
+        // 既定は家庭盟誓が韓国語、年頭標語が日本語。選んだ方は localStorage に覚える（2026-11-29）
+        family_pledge: { slides: '.container .section', part: '.line', alt: '.jpitem', mainLang: '韓国語', altLang: '日本語', ruby: true, nums: KD_NUMS,
+            key: 'family_pledge', groupName: { main: '家庭盟誓', label: '年頭標語' }, altDefault: { main: false, label: true } },
         '20120324_seikon_mondou': { slides: '.container > ol > li', part: '.kline', alt: '.container > ol > li > .jline', mainLang: '韓国語', altLang: '日本語', ruby: true, nums: KD_NUMS }
     };
     function kundokuMode(cfg) {
@@ -812,7 +815,21 @@
         });
         var alt = cfg.alt ? pick(cfg.alt) : null;
         if (!main.length) return;
-        var i = 0, useAlt = false, idleT = 0, startX = null, swiped = false;
+        var i = 0, idleT = 0, startX = null, swiped = false;
+        function grp(n) { return labels[n] ? 'label' : 'main'; }
+        var groups = [];
+        labels.forEach(function (l, n) { if (groups.indexOf(grp(n)) < 0) groups.push(grp(n)); });
+        var altOn = {};
+        groups.forEach(function (g) {
+            var v = cfg.altDefault ? !!cfg.altDefault[g] : false;
+            if (cfg.key) { try { var sv = localStorage.getItem('kundoku.lang:' + cfg.key + ':' + g); if (sv) v = sv === 'alt'; } catch (e) { } }
+            altOn[g] = v;
+        });
+        function flip(g) {
+            altOn[g] = !altOn[g];
+            if (cfg.key) { try { localStorage.setItem('kundoku.lang:' + cfg.key + ':' + g, altOn[g] ? 'alt' : 'main'); } catch (e) { } }
+            draw();
+        }
         var dark = document.body.classList.contains('dark-mode');
         var root = document.createElement('div');
         root.id = 'kundoku';
@@ -822,8 +839,29 @@
         root.tabIndex = -1;
         root.innerHTML = '<div class="count"></div><div class="stage"><div class="text"></div></div>'
             + '<div class="bar"><button type="button" data-a="prev">◀ 前へ</button><button type="button" data-a="next">次へ ▶</button>'
-            + (alt ? '<button type="button" data-a="lang"></button>' : '')
+            + (alt ? groups.map(function (g) { return '<button type="button" data-a="lang" data-g="' + g + '"></button>'; }).join('') : '')
+            + (root.requestFullscreen ? '<button type="button" data-a="screen"></button>' : '')
             + '<button type="button" data-a="close">✕ 閉じる</button></div>';
+        // 全画面にするか、ブラウザのウィンドウの中いっぱいに出すか（2026-11-29）。選んだ方を覚える
+        var wantFull = true;
+        try { wantFull = localStorage.getItem('kundoku.screen') !== 'window'; } catch (e) { }
+        var screenBtn = root.querySelector('[data-a=screen]');
+        function screenLabel() { if (screenBtn) screenBtn.textContent = wantFull ? 'ウィンドウ内にする' : '全画面にする'; }
+        function enterFull() {
+            if (!root.requestFullscreen) return;
+            var pr = root.requestFullscreen();
+            if (pr && pr.catch) pr.catch(function () { });
+        }
+        function toggleScreen() {
+            wantFull = !wantFull;
+            try { localStorage.setItem('kundoku.screen', wantFull ? 'full' : 'window'); } catch (e) { }
+            if (wantFull) enterFull();
+            else if (document.fullscreenElement === root && document.exitFullscreen) {
+                wasFull = false;   // 自分で抜けるので、抜けても閉じない
+                try { document.exitFullscreen(); } catch (e) { }
+            }
+            screenLabel();
+        }
         var s = document.createElement('style');
         s.textContent = '#kundoku{position:fixed;inset:0;z-index:10010;background:#fff;color:#111;overflow:hidden;font-family:inherit;outline:none}'
             + '#kundoku.dark{background:#0f0f12;color:#f4f4f4}'
@@ -833,13 +871,14 @@
             + '#kundoku .text.ruby{line-height:2.2;word-break:keep-all;overflow-wrap:normal}'
             + '#kundoku rt{font-size:.46em;color:inherit;font-weight:400;opacity:1;padding-bottom:.35em}'
             + '#kundoku .count{position:absolute;right:2.5vw;top:1.2vh;font-size:max(14px,2.6vh);line-height:1;opacity:.55}'
-            + '#kundoku .bar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:12px;background:rgba(40,40,48,.88);transition:opacity .25s;white-space:nowrap}'
+            + '#kundoku .bar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:6px;border-radius:12px;background:rgba(40,40,48,.88);transition:opacity .25s;white-space:nowrap;width:max-content;max-width:calc(100vw - 20px);box-sizing:border-box}'
             + '#kundoku.idle .bar{opacity:0;pointer-events:none}'
-            + '#kundoku .bar button{font:inherit;font-size:14px;line-height:1;color:#fff !important;background:none;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:9px 11px;cursor:pointer}';
+            + '#kundoku .bar button{font:inherit;font-size:14px;line-height:1;color:#fff !important;background:none;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:9px 11px;cursor:pointer}'
+            + '#kundoku .bar button[aria-pressed="true"]{border-color:rgba(255,255,255,.75);background:rgba(255,255,255,.12)}';
         var text = root.querySelector('.text');
         var stage = root.querySelector('.stage');
         var count = root.querySelector('.count');
-        var langBtn = root.querySelector('[data-a=lang]');
+        var langBtns = root.querySelectorAll('[data-a=lang]');
         // 枠に収まる一番大きな字を二分探索で探す
         function fit() {
             var W = stage.clientWidth, H = stage.clientHeight;
@@ -852,6 +891,7 @@
             text.style.fontSize = Math.floor(lo) + 'px';
         }
         function draw() {
+            var useAlt = !!altOn[grp(i)];
             var isRuby = !!cfg.ruby && !useAlt;
             text.className = 'text' + (isRuby ? ' ruby' : '');
             text.setAttribute('lang', isRuby ? 'ko' : 'ja');
@@ -860,7 +900,13 @@
                 : (isRuby && cfg.nums ? '<ruby>' + cfg.nums[i][0] + '<rt>' + cfg.nums[i][1] + '</rt></ruby>' : (i + 1)) + '. ';
             text.innerHTML = num + (useAlt ? alt : main)[i];
             count.textContent = (i + 1) + ' / ' + main.length;
-            if (langBtn) langBtn.textContent = useAlt ? cfg.mainLang + 'にする' : cfg.altLang + 'にする';
+            Array.prototype.forEach.call(langBtns, function (b) {
+                var g = b.getAttribute('data-g'), on = altOn[g];
+                // 名前のある組は「家庭盟誓：韓国語」のように今の言葉を出す（押すと切り替わる）。名前が無ければ前のまま
+                b.textContent = cfg.groupName ? cfg.groupName[g] + '：' + (on ? cfg.altLang : cfg.mainLang)
+                    : (on ? cfg.mainLang + 'にする' : cfg.altLang + 'にする');
+                b.setAttribute('aria-pressed', g === grp(i) ? 'true' : 'false');
+            });
             fit();
         }
         function move(d) {
@@ -897,7 +943,7 @@
             else if (k === 'Home') move(-main.length);
             else if (k === 'End') move(main.length);
             else if (k === 'Escape') close();
-            else if ((k === 'j' || k === 'J') && alt) { useAlt = !useAlt; draw(); }
+            else if ((k === 'j' || k === 'J') && alt) flip(grp(i));
             else return;
             e.preventDefault();
             e.stopPropagation();
@@ -908,7 +954,8 @@
             var a = e.target.getAttribute && e.target.getAttribute('data-a');
             if (a === 'prev') move(-1);
             else if (a === 'next') move(1);
-            else if (a === 'lang') { useAlt = !useAlt; draw(); }
+            else if (a === 'lang') flip(e.target.getAttribute('data-g'));
+            else if (a === 'screen') toggleScreen();
             else if (a === 'close') close();
             wake();
         });
@@ -938,10 +985,8 @@
         wake();
         root.focus();
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
-        if (root.requestFullscreen) {
-            var pr = root.requestFullscreen();
-            if (pr && pr.catch) pr.catch(function () { });
-        }
+        screenLabel();
+        if (wantFull) enterFull();
     }
 
     // ---- 蛍光ペンの色ごとの ON/OFF（2026-10-28） ---------------------------
