@@ -1376,18 +1376,102 @@
         return wrap;
     }
 
+    // 「戻る」: 一つ前のページへ。検索やリンクから直接来て戻り先がこのサイトに無いときはトップへ
+    function goBack(e) {
+        var ref = '';
+        try { ref = document.referrer ? new URL(document.referrer).origin : ''; } catch (err) { }
+        if (ref === location.origin && history.length > 1) { e.preventDefault(); history.back(); }
+    }
+
+    // 本の目次の一番上に「← 戻る」「トップ」。目次が長い本だと、トップへのリンクは最下部まで送らないと
+    // 届かなかった（2026-11-30、読者の要望「トップページへ戻る・戻るを各書籍の最上部に」）
+    function bookTopNav() {
+        var h1 = document.querySelector('h1');
+        if (!h1 || !document.querySelector('.book-search')) return;
+        var nav = document.createElement('nav');
+        nav.className = 'book-topnav';
+        nav.setAttribute('aria-label', 'ページの移動');
+        var back = document.createElement('a');
+        back.href = ROOT;
+        back.innerHTML = '<span aria-hidden="true">←</span> 戻る';
+        back.addEventListener('click', goBack);
+        var home = document.createElement('a');
+        home.href = ROOT;
+        home.textContent = 'み旨の裏庭トップ';
+        nav.appendChild(back);
+        nav.appendChild(home);
+        h1.parentNode.insertBefore(nav, h1);
+        var s = document.createElement('style');
+        s.textContent = [
+            '.book-topnav{display:flex;gap:.5rem;flex-wrap:wrap;margin:.2rem 0 .8rem}',
+            '.book-topnav a{display:inline-flex;align-items:center;gap:.3em;padding:.4em .9em;border-radius:999px;',
+            'font-size:.88rem;line-height:1.4;text-decoration:none !important;',
+            'background:#f0f0f0;color:#333 !important;border:1px solid #ddd}',
+            'body .book-topnav a,body.light-mode .book-topnav a{color:#333 !important}',
+            '.book-topnav a:hover{background:#e4e4ea}',
+            'body.dark-mode .book-topnav a{background:rgba(255,255,255,.1);color:#e0e0e0 !important;border-color:rgba(255,255,255,.18)}',
+            'body.dark-mode .book-topnav a:hover{background:rgba(255,255,255,.18)}',
+            '@media print{.book-topnav{display:none !important}}'
+        ].join('');
+        document.head.appendChild(s);
+    }
+
+    // 本文の「前へ｜目次｜次へ」に「トップ」を足す（目次の隣）
+    function pageNavHome() {
+        Array.prototype.forEach.call(document.querySelectorAll('.page-nav'), function (nav) {
+            if (nav.querySelector('.nav-home')) return;
+            var toc = null;
+            Array.prototype.forEach.call(nav.querySelectorAll('a'), function (a) {
+                if ((a.textContent || '').replace(/\s/g, '') === '目次') toc = a;
+            });
+            if (!toc) return;
+            var a = document.createElement('a');
+            a.href = ROOT;
+            a.className = 'nav-btn nav-home';
+            a.textContent = 'トップ';
+            toc.parentNode.insertBefore(a, toc.nextSibling);
+        });
+    }
+
+    // 読んだ記録が無い本の目次では、同じ場所に「最初から読む」を出す（ボタンの位置をいつも同じにする）
+    function firstCard() {
+        // 原理講論の目次は章ごとに「➡ この章の本文を読む」（a.chapter-link）で、総序はこれしか無い
+        var links = document.querySelectorAll('ul.toc-tree a[href], li > a[href], a.chapter-link[href]');
+        var hit = null;
+        for (var i = 0; i < links.length && !hit; i++) {
+            var h = links[i].getAttribute('href') || '';
+            if (!h || h.charAt(0) === '#' || /^(?:[a-z]+:|\/|\.\.\/)/i.test(h)) continue;
+            if (links[i].closest('.reader-recent,.book-topnav,.book-search')) continue;
+            hit = links[i];
+        }
+        if (!hit) return null;
+        var name = (hit.textContent || '').trim();
+        var sum = hit.classList.contains('chapter-link') && hit.closest('details') && hit.closest('details').querySelector('summary');
+        if (sum) name = (sum.textContent || '').trim();
+        var wrap = document.createElement('div');
+        wrap.className = 'reader-card';
+        var a = document.createElement('a');
+        a.className = 'reader-continue';
+        a.href = hit.getAttribute('href');
+        a.innerHTML = '<span class="k">最初から読む</span><b>' + esc(name) + '</b>';
+        wrap.appendChild(a);
+        return wrap;
+    }
+
     function entrance() {
         var here = location.pathname;
         var isTop = here === ROOT || here === ROOT + 'index.html' || here === ROOT + 'index';
         var isToc = /(?:^|\/)(index|mokuji)(?:\.html)?$/i.test(here) || /\/$/.test(here);
         if (!isTop && !isToc) return;
+        if (!isTop) bookTopNav();
         var list = readRecent().filter(function (x) { return x && x.p && x.d; });
         var marks = readMarks();
         if (!isTop) {
             list = list.filter(function (x) { return x.d === dirOf(here); });
             marks = marks.filter(function (m) { return m.d === dirOf(here); });
         }
-        if (!list.length && !marks.length) return;
+        var fresh = (!isTop && !list.length && document.querySelector('.book-search')) ? firstCard() : null;
+        if (!list.length && !marks.length && !fresh) return;
         entranceCss();
 
         var box = document.createElement('div');
@@ -1413,6 +1497,7 @@
             if (focusAt >= 0 && xs.length) xs[Math.min(focusAt, xs.length - 1)].focus();
         };
         drawCards(-1);
+        if (fresh) box.insertBefore(fresh, box.firstChild);
 
         if (isTop) {
             var head = document.querySelector('.container > header') || document.querySelector('header');
@@ -2024,6 +2109,7 @@
     // ---- 始める ------------------------------------------------------------
     function start() {
         if (SKIP.test(location.pathname) || /\/$/.test(location.pathname)) { entrance(); return; }
+        if (!GACHA_ONLY) pageNavHome();
         collect();
         var lucky = /[?&]gacha=/.test(location.search);
         // 短いページでも、ガチャで来たときは一節に色を付ける

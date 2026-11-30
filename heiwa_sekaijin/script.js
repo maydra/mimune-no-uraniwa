@@ -5,3 +5,5 @@
 // ガチャ（../gacha.html）で来たときだけ、サイト共通の theme/reader.js で当たった一節に色を付ける。
 // この本は独自の作りなので、ふだんは読書支援（進捗バー・目次の引き出し）を読まない
 (()=>{if(!/[?&]gacha=/.test(location.search))return;const me=document.currentScript;const s=document.createElement("script");s.src=new URL("../theme/reader.js",me.src).href+(me.src.includes("?")?me.src.slice(me.src.indexOf("?")):"");s.setAttribute("data-only","gacha");document.head.appendChild(s);})();
+// アプリとして開いたときの左下の「←」（サイト共通の theme/app-back.js）。この本は theme/script.js を読まないのでここから
+(()=>{const me=document.currentScript;if(!me||!me.src)return;const s=document.createElement("script");s.src=new URL("../theme/app-back.js",me.src).href+(me.src.includes("?")?me.src.slice(me.src.indexOf("?")):"");s.defer=true;document.head.appendChild(s);})();

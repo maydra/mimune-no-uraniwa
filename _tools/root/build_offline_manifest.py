@@ -41,6 +41,7 @@ for d in sorted(ROOT.iterdir()):
 shared = sorted(str(f.relative_to(ROOT)).replace('\\', '/')
                 for f in (ROOT / 'theme' / 'pages').glob('*.css'))
 shared += ['theme/reader.js', 'theme/gacha.js', 'data/gacha.json']  # 本ごとのランダム（random.html）が読む
+shared += ['theme/app-back.js']  # アプリで開いたときの左下の「←」（2026-11-30）
 
 OUT.parent.mkdir(exist_ok=True)
 OUT.write_text(json.dumps({'books': books, 'shared': shared}, ensure_ascii=False,

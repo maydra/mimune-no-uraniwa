@@ -303,3 +303,12 @@
     cellCopies();
   });
 })();
+// アプリとして開いたときの左下の「←」（サイト共通の theme/app-back.js）。対訳は theme/script.js を読まないのでここから（2026-11-30）
+(() => {
+  const me = document.currentScript;
+  if (!me || !me.src) return;
+  const s = document.createElement("script");
+  s.src = new URL("../theme/app-back.js", me.src).href + (me.src.includes("?") ? me.src.slice(me.src.indexOf("?")) : "");
+  s.defer = true;
+  document.head.appendChild(s);
+})();
