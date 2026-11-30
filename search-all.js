@@ -1,6 +1,9 @@
 /* サイト内一括検索。
 
-   打った文字列をそのまま探す（ブラウザの Ctrl+F と同じ）。そのために
+   打った文字列を探す（ブラウザの Ctrl+F と同じ）。既定では表記ゆれ
+   （み旨／御旨、メシヤ／メシア など）もまとめて探し、ほとんど当たらない
+   ときは1文字ちがいの語を「もしかして」で出す（search-fuzzy.js、2026-11-30）。
+   「あいまい検索」のチェックを外すと、打った文字列そのままだけを探す。そのために
    サイトの本文を data/fulltext/ から丸ごと持ってきて、ブラウザの中で探す。
    約15MB を1回落とすだけで、あとは Cache API に残るので通信は起きない。
 
@@ -190,19 +193,39 @@
         return lo;
     }
 
-    // 1語ぶん。ページごとに「何回出たか」と「最初に出た位置」を返す。
+    function escapeRe(s) {
+        return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    // 1語ぶん。ページごとに「何回出たか」と「最初に出た位置」を hits に、
+    // 当たった書き方ごとの回数を forms に入れて返す。
+    // あいまい検索がオンなら、表記ゆれ（み旨／御旨 など）もまとめて探す（search-fuzzy.js）
     function findTerm(term) {
         const needle = normalize(term);
         const hits = new Map();
-        if (!needle) return hits;
+        const forms = new Map();
+        const info = { term: term, q: needle, hits: hits, forms: forms, total: 0,
+            src: '', titleRe: null, useLower: false };
+        if (!needle) return info;
         const useLower = /[A-Za-z]/.test(needle);
         const q = useLower ? needle.toLowerCase() : needle;
+        const src = fuzzyOn() ? window.MimuneFuzzy.expand(q) : escapeRe(q);
+        const re = new RegExp(src, 'g');
+        info.q = q;
+        info.src = src;
+        info.useLower = useLower;
+        info.titleRe = new RegExp(src, useLower ? 'i' : '');
 
         for (let si = 0; si < shards.length; si++) {
             const sh = shards[si];
             const hay = useLower ? loweredBody(sh) : sh.body;
-            let i = hay.indexOf(q);
-            while (i >= 0) {
+            re.lastIndex = 0;
+            let m;
+            while ((m = re.exec(hay)) !== null) {
+                if (!m[0].length) { re.lastIndex += 1; continue; }
+                const i = m.index;
+                info.total += 1;
+                forms.set(m[0], (forms.get(m[0]) || 0) + 1);
                 const di = docAt(sh, i);
                 const key = si + ':' + di;
                 const cur = hits.get(key);
@@ -214,10 +237,9 @@
                         at: i - sh.starts[di], // ページの中での位置
                     });
                 }
-                i = hay.indexOf(q, i + q.length);
             }
         }
-        return hits;
+        return info;
     }
 
     function idf(df) {
@@ -225,28 +247,32 @@
         return Math.log(1 + (n - df + 0.5) / (df + 0.5));
     }
 
-    function score(hit, term, df, avgLen) {
+    function score(hit, info, df, avgLen) {
         const doc = hit.sh.docs[hit.di];
         const len = doc[2] || avgLen;
         const body = (hit.tf * (K1 + 1)) /
             (hit.tf + K1 * (1 - B + B * (len / (avgLen || len || 1))));
-        const inTitle = doc[1] && doc[1].indexOf(term) >= 0;
+        const inTitle = !!doc[1] && info.titleRe.test(normalize(doc[1]));
         return idf(df) * (body + (inTitle ? TITLE_WEIGHT : 0));
     }
 
     // AND: 全部の語が載っているページ。OR: どれかが載っているページ。
+    // 返すのは { results, infos }。infos は語ごとの findTerm の結果
     function runQuery(terms, mode) {
         const avgLen = totalPages ? totalChars / totalPages : 1;
         let merged = null;
+        const infos = [];
 
         for (const term of terms) {
-            const hits = findTerm(term);
+            const info = findTerm(term);
+            infos.push(info);
+            const hits = info.hits;
             const df = hits.size;
 
             if (merged === null) {
                 merged = new Map();
                 for (const [key, h] of hits) {
-                    const s = score(h, term, df, avgLen);
+                    const s = score(h, info, df, avgLen);
                     merged.set(key, { hit: h, score: s, best: s, hits: 1 });
                 }
                 continue;
@@ -254,7 +280,7 @@
 
             if (mode === 'or') {
                 for (const [key, h] of hits) {
-                    const s = score(h, term, df, avgLen);
+                    const s = score(h, info, df, avgLen);
                     const cur = merged.get(key);
                     if (!cur) {
                         merged.set(key, { hit: h, score: s, best: s, hits: 1 });
@@ -268,17 +294,17 @@
                 for (const [key, cur] of merged) {
                     const h = hits.get(key);
                     if (!h) { merged.delete(key); continue; }
-                    const s = score(h, term, df, avgLen);
+                    const s = score(h, info, df, avgLen);
                     cur.score += s;
                     if (s > cur.best) { cur.best = s; cur.hit = h; }
                 }
-                if (!merged.size) break;
+                // 0件になっても残りの語は探す（「もしかして」に語ごとの件数が要る）
             }
         }
 
-        if (!merged) return [];
-        return [...merged.values()]
-            .sort((a, b) => b.hits - a.hits || b.score - a.score);
+        const results = merged ? [...merged.values()]
+            .sort((a, b) => b.hits - a.hits || b.score - a.score) : [];
+        return { results: results, infos: infos };
     }
 
     // --- AND / OR の書き方 -------------------------------------------------
@@ -307,9 +333,12 @@
     const statsContainer = document.getElementById('search-stats');
     const modeInputs = Array.from(document.querySelectorAll('input[name="search-mode"]'));
     const bibleInput = document.getElementById('exclude-bible');
+    const fuzzyInput = document.getElementById('fuzzy-search');
+    const suggestContainer = document.getElementById('search-suggest');
 
     const MODE_KEY = 'mimune-search-mode';
     const BIBLE_KEY = 'mimune-search-exclude-bible';
+    const FUZZY_KEY = 'mimune-search-fuzzy';
 
     // ページの置き場所（GitHub Pages では /mimune-no-uraniwa/）
     const BASE = new URL('.', document.currentScript
@@ -318,6 +347,11 @@
     function currentMode() {
         const checked = modeInputs.find(el => el.checked);
         return checked ? checked.value : 'and';
+    }
+
+    // あいまい検索。部品（search-fuzzy.js）が読めていないときは、そのまま探す
+    function fuzzyOn() {
+        return !!window.MimuneFuzzy && (!fuzzyInput || fuzzyInput.checked);
     }
 
     // 1冊の中を探しているときは、聖書を外すも何もない
@@ -379,17 +413,18 @@
         if (target) target.checked = true;
         // 既定は「聖書を除く」。入れてほしいと言われたときだけ入れる。
         if (bibleInput) bibleInput.checked = localStorage.getItem(BIBLE_KEY) !== '0';
+        // 既定は「あいまい検索」オン
+        if (fuzzyInput) fuzzyInput.checked = localStorage.getItem(FUZZY_KEY) !== '0';
     } catch (e) { /* localStorage が使えない環境は既定のまま */ }
 
     function escapeHtml(s) {
         return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
-    function highlightRe(terms) {
-        const esc = terms
-            .map(t => normalize(t).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-            .filter(Boolean);
-        return esc.length ? new RegExp('(' + esc.join('|') + ')', 'gi') : null;
+    // 色を付けるのは、実際に探した形（表記ゆれを含む）
+    function highlightRe(infos) {
+        const src = infos.map(f => f.src).filter(Boolean);
+        return src.length ? new RegExp('(?:' + src.join('|') + ')', 'gi') : null;
     }
 
     // 当たった所の前後を切り出して、語に色を付ける
@@ -451,7 +486,9 @@
         }
 
         const parsed = parseQuery(query, currentMode());
-        let results = runQuery(parsed.terms, parsed.mode);
+        const run = runQuery(parsed.terms, parsed.mode);
+        let results = run.results;
+        showSuggest(parsed, run.infos, token);
 
         // 篇を指定されていたら、その篇のページだけにする（題に篇が入っている）
         if (scopePart) {
@@ -476,6 +513,7 @@
             : '';
         const minus = dropped ? `（聖書の${dropped}件を除く）` : '';
         const partial = ready ? '' : `　※本文を読み込み中（${pct()}%）。揃ったら出し直します`;
+        const also = variantNote(run.infos);
 
         resultsContainer.innerHTML = '';
         if (!results.length) {
@@ -486,12 +524,72 @@
         }
 
         statsContainer.textContent =
-            `${label}の検索結果: ${results.length}件${how}${minus}${partial}`;
+            `${label}の検索結果: ${results.length}件${how}${minus}${also}${partial}`;
 
-        const re = highlightRe(parsed.terms);
+        const re = highlightRe(run.infos);
         const html = new Array(results.length);
         for (let i = 0; i < results.length; i++) html[i] = itemHtml(results[i], re);
         resultsContainer.innerHTML = html.join('');
+    }
+
+    // 打った形と違う書き方で当たったもの（御旨 など）を、件数の後ろに添える
+    function variantNote(infos) {
+        const parts = [];
+        for (const f of infos) {
+            const others = [...f.forms]
+                .filter(([form]) => form !== f.q)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 4);
+            for (const [form, n] of others) {
+                parts.push(`${form} ${n.toLocaleString()}か所`);
+            }
+        }
+        return parts.length ? `（表記ゆれ: ${parts.join('・')} も含む）` : '';
+    }
+
+    // --- もしかして ---------------------------------------------------------
+    // ほとんど当たらない語があれば、本文によく出る1文字ちがいの語を出す。
+    // 0か所なら2か所以上出る語、10か所以下ならその100倍以上出る語だけ
+    // （ヤコプ 9 → ヤコブ 1,607 は出す。少ない言い回しを打ち消さない）。
+    function showSuggest(parsed, infos, token) {
+        if (!suggestContainer) return;
+        suggestContainer.hidden = true;
+        suggestContainer.innerHTML = '';
+        if (!window.MimuneFuzzy) return;
+        const weak = infos.filter(f => f.q && f.total <= 10);
+        if (!weak.length) return;
+
+        // 結果を先に出してから考える（数十ミリ秒かかる）
+        setTimeout(() => {
+            if (token !== renderToken) return;
+            const fixed = new Map();
+            for (const f of weak) {
+                const hays = shards.map(sh => f.useLower ? loweredBody(sh) : sh.body);
+                const whole = f.src ? new RegExp('^(?:' + f.src + ')$') : null;
+                const s = window.MimuneFuzzy.suggest(f.q, hays,
+                    c => !!whole && whole.test(c));
+                if (!s) continue;
+                if (f.total === 0 ? s.count >= 2 : s.count >= f.total * 100) {
+                    fixed.set(f.term, s.text);
+                }
+            }
+            if (!fixed.size || token !== renderToken) return;
+
+            const sep = parsed.mode === 'or' && parsed.terms.length > 1 ? ' | ' : ' ';
+            const q = parsed.terms.map(t => fixed.get(t) || t).join(sep);
+            suggestContainer.appendChild(document.createTextNode('もしかして: '));
+            const a = document.createElement('a');
+            a.href = 'search-all.html?q=' + encodeURIComponent(q) +
+                (scopeBook ? '&book=' + encodeURIComponent(scopeBook) : '');
+            a.textContent = q;
+            a.addEventListener('click', (e) => {
+                e.preventDefault();
+                input.value = q;
+                runSearch();
+            });
+            suggestContainer.appendChild(a);
+            suggestContainer.hidden = false;
+        }, 0);
     }
 
     // 読み込みの途中経過。検索済みなら、揃った時点で出し直す。
@@ -516,6 +614,14 @@
     for (const el of modeInputs) {
         el.addEventListener('change', () => {
             try { localStorage.setItem(MODE_KEY, el.value); } catch (e) { }
+            if (input.value.trim()) runSearch();
+        });
+    }
+    if (fuzzyInput) {
+        fuzzyInput.addEventListener('change', () => {
+            try {
+                localStorage.setItem(FUZZY_KEY, fuzzyInput.checked ? '1' : '0');
+            } catch (e) { }
             if (input.value.trim()) runSearch();
         });
     }
