@@ -1949,11 +1949,34 @@
         });
         var x = hlBar.querySelector('.x');
         x.style.display = mode === 'edit' || (hlSel && hlOverlaps(hlSel.a, hlSel.b)) ? '' : 'none';
+        var rp = hlBar.querySelector('.rep');
+        if (rp) rp.style.display = mode === 'sel' ? '' : 'none';
         hlBar.classList.add('on');
     }
     function hlHide() {
         hlBar.classList.remove('on');
         hlSel = null; hlEdit = -1;
+    }
+
+    // 選んだ字をページ下の「誤植・修正提案」の「該当箇所」に入れて開く（2026-12-02、ユーザー「選択の右端に誤植を報告を追加した方が楽じゃね？」）
+    // 短い所だけを選んだときは、どこか分かるように前後の字も添える
+    function hlReport() {
+        var box = document.getElementById('typo-report');
+        if (!box || !hlSel) return;
+        var a = hlSel.a, b = hlSel.b, t = textOf(a, b).replace(/\s+/g, ' ').trim();
+        if (t.length < 12) {
+            var pre = textOf(Math.max(0, a - 12), a).replace(/\s+/g, ' ').replace(/^.*。/, '');
+            var post = textOf(b, b + 12).replace(/\s+/g, ' ').replace(/。.*$/, '。');
+            t = pre + '【' + t + '】' + post;
+        }
+        var q = box.querySelector('#typoQuote'), c = box.querySelector('#typoText');
+        if (q) q.value = t.length > 300 ? t.slice(0, 300) + '…' : t;
+        if (c && !c.value) c.value = '誤字';
+        box.open = true;
+        try { window.getSelection().removeAllRanges(); } catch (e) { }
+        hlHide();
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (c) setTimeout(function () { try { c.focus({ preventScroll: true }); c.select(); } catch (e) { } }, 350);
     }
 
     function hlPick(c) {
@@ -1990,6 +2013,7 @@
             '#reader-hl button[data-c="b"]{background:#60a5fa}#reader-hl button[data-c="p"]{background:#f472b6}',
             '#reader-hl button[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.5)}',
             '#reader-hl .x{background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:.45em .9em;white-space:nowrap}',
+            '#reader-hl .rep{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:.4em .8em;white-space:nowrap;margin-left:.15rem}',
             // スマホは下の端に Safari の帯などが重なるので、少し上に出す
             '@media (pointer:coarse){#reader-hl{bottom:calc(4.6rem + env(safe-area-inset-bottom,0px))}}',
             '#reader-drawer .hl-row i{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.35em;vertical-align:-.05em}',
@@ -2006,7 +2030,8 @@
         hlBar.setAttribute('aria-label', 'マーカー');
         hlBar.innerHTML = '<span>🖍</span>' + HL_COLORS.map(function (c) {
             return '<button type="button" data-c="' + c[0] + '" aria-label="' + c[1] + 'のマーカー">' + c[1] + '</button>';
-        }).join('') + '<button type="button" class="x">消す</button>';
+        }).join('') + '<button type="button" class="x">消す</button>'
+            + (document.getElementById('typo-report') ? '<button type="button" class="rep">誤植を報告</button>' : '');
         document.body.appendChild(hlBar);
         // 押した瞬間に選択が外れて帯が引っ込まないように、押している間は隠さない
         hlBar.addEventListener('pointerdown', function (e) { e.preventDefault(); hlHold = true; });
@@ -2015,6 +2040,7 @@
             var btn = e.target.closest('button');
             hlHold = false;
             if (!btn) return;
+            if (btn.classList.contains('rep')) { hlReport(); return; }
             hlPick(btn.classList.contains('x') ? '' : btn.dataset.c);
         });
 
