@@ -264,7 +264,7 @@
         var me = document.currentScript;
         if (!me || !me.src) return;
         // reader.js だけ直したときは R を上げる（全ページの ?v= を書き換えずに新しい版を届ける）
-        var R = '26';
+        var R = '27';
         var q = me.src.indexOf('?') >= 0 ? me.src.slice(me.src.indexOf('?')) + '&r=' + R : '?r=' + R;
         // app-back.js はアプリとして開いたときの左下の「←」（独自の作りのページも読むので別ファイル）
         ['reader.js', 'app-back.js'].forEach(function (f) {

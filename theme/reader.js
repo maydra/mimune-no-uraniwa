@@ -42,7 +42,11 @@
     })();
     // data-only="gacha" で読まれたら、ガチャの一節に色を付けるだけにする（読書支援は出さない）。
     // 独自の作りの『平和を愛する世界人として』が、ガチャで来たときだけこうして読む
-    var GACHA_ONLY = !!(document.currentScript && document.currentScript.getAttribute('data-only') === 'gacha');
+    // data-only="marks" は、同じ本で字を選んだときのマーカー・「誤植を報告」とルビだけを使う（読書支援のバーや引き出しは出さない）。
+    // 『平和を愛する世界人として』がふだんこれで読む（2026-12-02、ユーザー「誤植報告とかマーキングとかが、平和を愛する世界人として、とか一部書籍に届いていない」）
+    var ONLY = document.currentScript ? document.currentScript.getAttribute('data-only') : null;
+    var MARKS_ONLY = ONLY === 'marks';
+    var GACHA_ONLY = ONLY === 'gacha' || MARKS_ONLY;
 
     if (window.__readerReady) return;
     window.__readerReady = true;
@@ -2180,6 +2184,56 @@
         document.head.appendChild(st);
     }
 
+    // ---- 誤植・修正提案のフォームが無いページに足す（2026-12-02） --------------
+    // 聖書・平和メッセージ・成婚問答は、作ったときに HTML にフォームを入れていなかった。
+    // ほかの本と同じフォーム（送り先も同じ Google Apps Script）を、ページの下の前後リンクの前に足す
+    var TYPO_URL = 'https://script.google.com/macros/s/AKfycbzKaBDjVMe5wZgmZ1yQ5We6u3W3E3PGVLthOniv3TQvuopr2bWU_yrYQ1oQucz5NdwH8w/exec';
+    function typoFormFallback() {
+        if (document.getElementById('typo-report') || total < 300) return;
+        var box = document.createElement('details');
+        box.className = 'typo-box dark-theme typo-auto';
+        box.id = 'typo-report';
+        box.innerHTML = '<summary class="typo-title">誤植・修正提案</summary>'
+            + '<p class="typo-desc">コメント感覚で送れます（匿名OK）。ページURLは自動で添付されます。</p>'
+            + '<form action="' + TYPO_URL + '" id="typoForm" method="POST" target="typoSink">'
+            + '<label class="typo-label" for="typoText">内容（必須）</label>'
+            + '<textarea class="typo-textarea" id="typoText" name="typoText" placeholder="例：誤字、脱字、年号違い…" required rows="4"></textarea>'
+            + '<label class="typo-label" for="typoQuote">該当箇所（任意）</label>'
+            + '<textarea class="typo-textarea" id="typoQuote" name="typoQuote" placeholder="該当文をコピペ（任意）" rows="2"></textarea>'
+            + '<input id="pageUrl" name="pageUrl" type="hidden"><input id="whenIso" name="whenIso" type="hidden"><input id="userAgent" name="userAgent" type="hidden">'
+            + '<label class="typo-label" for="replyEmail">返信が欲しい方は、メールアドレスを入力ください（任意）</label>'
+            + '<input class="typo-input" id="replyEmail" name="replyEmail" placeholder="例：name@example.com" type="email">'
+            + '<div class="typo-row"><button class="typo-btn" id="typoSubmit" type="submit">送信</button><span aria-live="polite" class="typo-status" id="typoStatus"></span></div>'
+            + '</form><iframe id="typoSink" name="typoSink" style="display:none;"></iframe>';
+        var navs = document.querySelectorAll('.page-nav, [data-bible-nav], .nav-links');
+        var at = navs.length ? navs[navs.length - 1] : null;
+        if (at && at.parentNode) at.parentNode.insertBefore(box, at);
+        else (document.querySelector('.container') || document.body).appendChild(box);
+        var st = document.createElement('style');
+        st.textContent = '.typo-auto{display:block;margin:2.5rem 0 1.5rem;padding:1.2rem 1.4rem;border-radius:16px;text-align:left}'
+            + '.typo-auto summary{display:block;text-align:left;justify-content:flex-start;padding:0;margin:0;cursor:pointer;list-style:none;font-weight:700;font-size:1.1rem}.typo-auto summary::-webkit-details-marker{display:none}'
+            + '.typo-auto summary::before{content:"▶";display:inline-block;margin-right:.5rem;transition:transform .2s;font-size:.8em}.typo-auto[open] summary::before{transform:rotate(90deg)}'
+            + '.typo-auto .typo-desc{margin:.6rem 0 1rem;opacity:.7;font-size:.95rem}.typo-auto .typo-label{display:block;font-weight:600;margin:.8rem 0 .4rem;font-size:.9rem}'
+            + '.typo-auto .typo-textarea,.typo-auto .typo-input{display:block;width:100%;box-sizing:border-box;padding:.7rem .8rem;border-radius:10px;border:1px solid rgba(128,128,128,.4);font:inherit;font-size:1rem}'
+            + '.typo-auto .typo-row{margin-top:1.2rem;display:flex;gap:1rem;align-items:center}'
+            + '.typo-auto .typo-btn{padding:.6rem 1.6rem;border-radius:999px;border:0;cursor:pointer;background:#667eea;color:#fff;font:inherit;font-weight:700}'
+            + '.typo-auto .typo-btn[disabled]{opacity:.5;cursor:not-allowed}.typo-auto .typo-status{font-size:.95rem;opacity:.9}';
+        document.head.appendChild(st);
+        var form = box.querySelector('form'), sink = box.querySelector('iframe'), btn = box.querySelector('#typoSubmit'), stat = box.querySelector('#typoStatus'), sent = false;
+        var fill = function () {
+            box.querySelector('#pageUrl').value = location.href;
+            box.querySelector('#whenIso').value = new Date().toISOString();
+            box.querySelector('#userAgent').value = navigator.userAgent;
+        };
+        fill();
+        form.addEventListener('submit', function () { sent = true; fill(); btn.disabled = true; stat.textContent = '送信中…'; });
+        sink.addEventListener('load', function () {
+            if (!sent) return;
+            sent = false; btn.disabled = false; stat.textContent = '送信しました。ありがとうございます！';
+            setTimeout(function () { form.reset(); }, 200);
+        });
+    }
+
     // ---- 始める ------------------------------------------------------------
     function start() {
         if (SKIP.test(location.pathname) || /\/$/.test(location.pathname)) { entrance(); return; }
@@ -2190,7 +2244,8 @@
         // 短いページでも、ガチャで来たときは一節に色を付ける
         if (total < MIN_CHARS || GACHA_ONLY) {
             if (lucky) { css(); gacha(); }
-            if (!GACHA_ONLY) { pageFontControl(); if (total) userMarks(); }
+            if (!GACHA_ONLY) { typoFormFallback(); pageFontControl(); if (total) userMarks(); }
+            else if (MARKS_ONLY && total) userMarks();
             return;
         }
         collectHeads();
@@ -2202,6 +2257,7 @@
         splitTitle();
         build();
         onScroll();
+        typoFormFallback();
         userMarks();
         if (lucky) gacha(); else offerResume();
         window.addEventListener('scroll', onScroll, { passive: true });
