@@ -32,6 +32,8 @@ for d in sorted(ROOT.iterdir()):
     extra = [d / 'charts.js'] + sorted((d / 'charts').glob('*.json'))
     # 図の字のフォント（dp/fonts、2026-10-31）。BIZ UDPゴシックの無い端末で、オフラインでも図の字がずれないように
     extra += sorted((d / 'fonts').glob('*.woff2'))
+    # 韓国語版と書き方が違う語の印（dp/ko-note.js、2026-12-05）
+    extra.append(d / 'ko-note.js')
     files += [str(f.relative_to(ROOT)).replace('\\', '/') for f in extra if f.exists()]
     if files:
         books[d.name] = files
