@@ -8,7 +8,6 @@
 <style>
 html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
 body { display: flex; align-items: center; justify-content: center; cursor: default; -webkit-tap-highlight-color: transparent; }
-body.white { background: #fff; }
 img { max-width: 100vw; max-height: 100vh; width: auto; height: auto; object-fit: contain; display: block; user-select: none; }
 .ctl {
   position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(10px + env(safe-area-inset-right, 0px));
@@ -30,30 +29,14 @@ body.awake .credit { opacity: 1; }
 <body>
 <img id="ph" alt="真の御父母様">
 <div class="ctl">
-  <button type="button" id="sw">別のお写真</button>
   <button type="button" id="fs">全画面にする</button>
   <button type="button" id="cl">閉じる</button>
 </div>
 <div class="credit">写真: FFWPU（store.familyfed.org の無料ダウンロード）</div>
 <script>
 (() => {
-  // 2枚: 白い背景と灰色の背景。白い方は余白も白にする。選んだ方を覚える（2026-12-05）
-  const PHOTOS = [
-    { src: 'photos/tp1.jpg', white: true },
-    { src: 'photos/tp2.jpg', white: false },
-  ];
-  const KEY = 'shikishidai.photo';
-  let i = 0;
-  try { i = Number(localStorage.getItem(KEY)) || 0; } catch (e) {}
-  if (!PHOTOS[i]) i = 0;
-  const ph = document.getElementById('ph');
-  const show = () => {
-    ph.src = PHOTOS[i].src;
-    document.body.classList.toggle('white', PHOTOS[i].white);
-    try { localStorage.setItem(KEY, String(i)); } catch (e) {}
-  };
-  show();
-  document.getElementById('sw').onclick = () => { i = (i + 1) % PHOTOS.length; show(); };
+  // お写真は灰色の背景の1枚だけ（2026-12-06、ユーザー「もう一個の写真は礼拝で普通使わん」）
+  document.getElementById('ph').src = 'photos/tp2.jpg';
 
   const fsBtn = document.getElementById('fs');
   const canFull = !!document.documentElement.requestFullscreen;
@@ -80,8 +63,7 @@ body.awake .credit { opacity: 1; }
   ['mousemove', 'touchstart', 'keydown'].forEach((ev) => document.addEventListener(ev, wake, { passive: true }));
   wake();
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === ' ') { e.preventDefault(); document.getElementById('sw').click(); }
-    else if (e.key === 'f' || e.key === 'F') fsBtn.click();
+    if (e.key === 'f' || e.key === 'F') fsBtn.click();
   });
 })();
 </script>
