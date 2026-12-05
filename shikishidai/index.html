@@ -282,6 +282,7 @@ body:not(.present) .exit { display: none; }
       <button type="button" id="clear">灯りを消す</button>
       <button type="button" class="primary" id="present">全画面で表示</button>
       <button type="button" id="presentWin" title="ブラウザのウィンドウの中いっぱいに出す（ほかのアプリと並べて使える）">ウィンドウ内で最大化</button>
+      <button type="button" id="photo" title="真の御父母様のお写真を別のウィンドウに出す（もう1台の画面やプロジェクターへ移せる）">お写真を表示する</button>
       <span class="hint">項目をクリック、または → / Space で進行</span>
     </div>
     <div class="frame" id="frame">
@@ -536,6 +537,14 @@ body:not(.present) .exit { display: none; }
   if (!canFull) { $('present').hidden = true; $('presentWin').classList.add('primary'); }
   $('present').onclick = () => startWith(true);
   $('presentWin').onclick = () => startWith(false);
+  // お写真は別のウィンドウに出す（2026-12-05）。もう開いていれば前に出すだけ
+  let photoWin = null;
+  $('photo').onclick = () => {
+    if (photoWin && !photoWin.closed) { photoWin.focus(); return; }
+    const h = Math.round(screen.availHeight * 0.85), w = Math.round(h * 0.8);
+    photoWin = window.open('photo.html', 'shikishidai-photo', `popup,width=${w},height=${h}`);
+    if (!photoWin) location.href = 'photo.html';   // ポップアップが止められたら同じタブで開く
+  };
   $('exit').onclick = () => present(false);
   document.addEventListener('fullscreenchange', () => { if (!leaving && !document.fullscreenElement && document.body.classList.contains('present') && wantFull) present(false); requestAnimationFrame(render); });
 
