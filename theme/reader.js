@@ -308,8 +308,8 @@
             '#reader-crumb.on{display:flex}',
             '#reader-crumb .sep{opacity:.45;margin:0 .15em;flex:0 0 auto}',
             '#reader-crumb .tail{font-weight:600}',
-            '#reader-crumb>span:not(.sep):not(.menu){overflow:hidden;text-overflow:ellipsis}',
-            '#reader-crumb>span:not(.sep):not(.menu):not(.tail){flex:0 1 auto;opacity:.72;max-width:12em}',
+            '#reader-crumb>span:not(.sep):not(.menu):not(.dpc-chip):not(.find-chip){overflow:hidden;text-overflow:ellipsis}',
+            '#reader-crumb>span:not(.sep):not(.menu):not(.tail):not(.dpc-chip):not(.find-chip){flex:0 1 auto;opacity:.72;max-width:12em}',
             '#reader-crumb .tail{flex:1 1 auto;min-width:4em}',
             '#reader-crumb .menu{flex:0 0 auto;margin-left:.5em;opacity:.55;font-size:.9em}',
             // 原理講論の「図」（dp/charts.js）。読んでいる途中でもすぐ押せるように帯に置く
@@ -317,6 +317,24 @@
             'border:1px solid rgba(127,127,127,.45);opacity:.6}',
             '#reader-crumb .dpc-chip[aria-pressed="true"]{opacity:1;background:rgba(99,102,241,.18);border-color:rgba(99,102,241,.6)}',
             'body.dark-mode #reader-crumb{background:rgba(26,26,46,.92);color:#e6e6f0;border-color:rgba(255,255,255,.14)}',
+            // このページ内を探す（帯の🔍と、上に出る欄）
+            '#reader-crumb .find-chip{flex:0 0 auto;margin-left:.5em;padding:0 .35em;opacity:.75}',
+            'body.reader-finding #reader-crumb{visibility:hidden}',
+            '#reader-find{position:fixed;top:0;left:0;right:0;z-index:9500;display:none;padding:.4rem .5rem;pointer-events:none}',
+            '#reader-find.on{display:block}',
+            '#reader-find form{pointer-events:auto;display:flex;align-items:center;gap:.3rem;max-width:640px;margin:0 auto;',
+            'padding:.3rem .35rem .3rem .8rem;border-radius:999px;background:rgba(255,255,255,.97);color:#333;',
+            'border:1px solid rgba(0,0,0,.12);box-shadow:0 3px 14px rgba(0,0,0,.16)}',
+            'body.dark-mode #reader-find form{background:rgba(26,26,46,.97);color:#e6e6f0;border-color:rgba(255,255,255,.16)}',
+            // 16px より小さいと iPhone が画面を拡大してしまう
+            '#reader-find input{flex:1 1 auto;min-width:0;font:inherit;font-size:16px;border:0;outline:0;background:none;color:inherit;padding:.3em 0}',
+            '#reader-find input::-webkit-search-cancel-button{display:none}',
+            '#reader-find .n{flex:0 0 auto;font-size:.8rem;opacity:.65;white-space:nowrap;font-variant-numeric:tabular-nums}',
+            '#reader-find .n.none{color:#dc2626;opacity:1}',
+            '#reader-find button{flex:0 0 auto;font:inherit;font-size:.85rem;width:2.2em;height:2.2em;border:0;border-radius:50%;',
+            'background:rgba(127,127,127,.14);color:inherit;cursor:pointer;padding:0}',
+            '::highlight(reader-find){background-color:rgba(250,204,21,.45)}',
+            '::highlight(reader-find-cur){background-color:rgba(249,115,22,.85);color:#000}',
             '#reader-drawer{position:fixed;inset:0;z-index:10000;display:none;pointer-events:auto}',
             '#reader-drawer.on{display:block}',
             '#reader-drawer .veil{position:absolute;inset:0;background:rgba(0,0,0,.35)}',
@@ -391,7 +409,7 @@
             // 題の後ろに付いている書名は、小さく下の行へ回す
             'body.reader-on h1 .reader-book{display:block;font-size:.58em;font-weight:600;opacity:.72;margin-top:.3em}',
             'body.reader-on h1 .reader-book .sep{display:none}',
-            '@media print{#reader-ui,#reader-drawer,#reader-resume,#reader-gacha,#reader-toast{display:none !important}}'
+            '@media print{#reader-ui,#reader-find,#reader-drawer,#reader-resume,#reader-gacha,#reader-toast{display:none !important}}'
         ].join('');
         document.head.appendChild(s);
     }
@@ -414,12 +432,15 @@
         // 帯の「図」だけは引き出しを開かずに図を出し入れする
         crumb.addEventListener('click', function (e) {
             if (e.target.closest && e.target.closest('.dpc-chip')) { e.stopPropagation(); toggleCharts(); return; }
+            if (e.target.closest && e.target.closest('.find-chip')) { e.stopPropagation(); openFind(); return; }
             openDrawer();
         });
         crumb.addEventListener('keydown', function (e) {
             if (e.key !== 'Enter' && e.key !== ' ') return;
             e.preventDefault();
-            if (e.target.closest && e.target.closest('.dpc-chip')) toggleCharts(); else openDrawer();
+            if (e.target.closest && e.target.closest('.dpc-chip')) toggleCharts();
+            else if (e.target.closest && e.target.closest('.find-chip')) openFind();
+            else openDrawer();
         });
         document.addEventListener('dpcharts', function () { onScroll(); });
         drawer.querySelector('.veil').addEventListener('click', closeDrawer);
@@ -498,6 +519,12 @@
         pin.textContent = '🔖 ここにしおり';
         pin.addEventListener('click', function (e) { e.preventDefault(); closeDrawer(); addMark(); });
         tools.appendChild(pin);
+        var fq = document.createElement('a');
+        fq.href = '#';
+        fq.className = 'pin';
+        fq.textContent = '🔍 このページ内を検索';
+        fq.addEventListener('click', function (e) { e.preventDefault(); closeDrawer(); openFind(); });
+        tools.appendChild(fq);
         tools.appendChild(fontControl());
         var mk = markerControl();
         if (mk) tools.appendChild(mk);
@@ -609,6 +636,227 @@
     }
     function closeDrawer() { drawer.classList.remove('on'); }
 
+    // 最初の見出しより前で帯に出す名前。h1 の節の名前（書名は splitTitle が .reader-book に分けてある）
+    function pageName() {
+        var h = document.querySelector('h1');
+        if (h && !h.closest(NOT_BODY)) {
+            var t = h.firstChild && h.firstChild.nodeType === 3 ? h.firstChild.nodeValue : h.textContent;
+            t = (t || '').replace(/\s+/g, ' ').trim();
+            if (t) return t;
+        }
+        return (document.title || '').split(/\s*[|｜]\s*/)[0] || 'このページ';
+    }
+
+    // ---- このページ内を探す（2026-12-06） ----------------------------------------
+    // ユーザー「特にスマホで、ブラウザ上で使うような検索をクイックで出来るような『クイック検索』あるといいな」
+    // 「iPhone Safari のページ内検索とかって出すのにひと手間かかる」「ぱんくずから検索だすと、書籍分検索しちゃう」。
+    // 帯の🔍（か引き出しの「このページ内を検索」、キーボードなら /）で上に欄を出し、当たりを全部薄く、
+    // いまの1つを濃く塗る。塗るのは CSS Custom Highlight API で、本文の字には手を入れない（しおりの字数が変わらない）。
+    // 字は改行・空白を抜いて比べるので、行をまたいだ語にも当たる。あいまい検索（search-fuzzy.js）が読めれば表記ゆれも拾う。
+    var find = null;      // 欄
+    var fHay = '', fMap = null, fHits = [], fAt = -1, fQ = null, fT = null;
+    var FIND_KEY = 'reader.find';
+    var fuzzyAsked = false;
+
+    function loadFuzzy() {
+        if (fuzzyAsked || window.MimuneFuzzy) return;
+        fuzzyAsked = true;
+        var s = document.createElement('script');
+        s.src = ROOT + 'search-fuzzy.js';
+        s.onload = function () { if (find && find.classList.contains('on')) { fQ = null; runFind(); } };
+        document.head.appendChild(s);
+    }
+
+    // 全角の英数字は半角に、英字は小文字に（字数は変わらない）
+    function fold(s) {
+        return s.replace(/[！-～]/g, function (c) {
+            return String.fromCharCode(c.charCodeAt(0) - 0xFEE0);
+        }).toLowerCase();
+    }
+
+    // 本文の字を、空白を抜いてつなぐ。fMap[i] は i 字目が本文の何文字目か（collect() の数え方）
+    function buildHay() {
+        collect();
+        var raw = nodes.map(function (n) { return n.nodeValue; }).join('');
+        var low = fold(raw);
+        if (low.length !== raw.length) low = raw;     // 小文字にして字数が変わる字があれば、そのまま
+        var out = [], map = new Int32Array(low.length);
+        var k = 0;
+        for (var i = 0; i < low.length; i++) {
+            var c = low.charAt(i);
+            if (/\s/.test(c)) continue;
+            out.push(c); map[k++] = i;
+        }
+        fHay = out.join('');
+        fMap = map.subarray(0, k);
+    }
+
+    function rangeAt(a, b) {    // 本文の a 文字目から b 文字目の手前まで
+        var r = document.createRange();
+        var i = nodeIndex(a), j = nodeIndex(b - 1);
+        r.setStart(nodes[i], a - starts[i]);
+        r.setEnd(nodes[j], b - starts[j]);
+        return r;
+    }
+
+    function buildFind() {
+        find = document.createElement('div');
+        find.id = 'reader-find';
+        find.innerHTML = '<form role="search"><input type="search" enterkeyhint="search" autocomplete="off" autocorrect="off"'
+            + ' autocapitalize="off" spellcheck="false" placeholder="このページ内を検索" aria-label="このページ内を検索">'
+            + '<span class="n" aria-live="polite"></span>'
+            + '<button type="button" data-a="prev" aria-label="前の当たり">▲</button>'
+            + '<button type="button" data-a="next" aria-label="次の当たり">▼</button>'
+            + '<button type="button" data-a="close" aria-label="閉じる">✕</button></form>';
+        document.body.appendChild(find);
+        var input = find.querySelector('input');
+        var composing = false;
+        input.addEventListener('compositionstart', function () { composing = true; });
+        input.addEventListener('compositionend', function () { composing = false; later(); });
+        input.addEventListener('input', function (e) { if (!composing && !e.isComposing) later(); });
+        input.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') { e.preventDefault(); closeFind(); }
+        });
+        // 「検索」キー（Enter）: 次の当たりへ。スマホはキーボードを閉じて本文を見せる
+        find.querySelector('form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            clearTimeout(fT);
+            if (fQ !== norm(input.value)) runFind(); else step(1);
+            if (matchMedia('(pointer:coarse)').matches) input.blur();
+        });
+        find.addEventListener('click', function (e) {
+            var a = e.target.getAttribute && e.target.getAttribute('data-a');
+            if (a === 'prev') step(-1);
+            else if (a === 'next') step(1);
+            else if (a === 'close') closeFind();
+        });
+        // iPhone でキーボードが出ているとき、欄を見えている所の上に付いていかせる
+        var vv = window.visualViewport;
+        if (vv) {
+            var stick = function () {
+                if (!find.classList.contains('on')) return;
+                find.style.transform = 'translateY(' + Math.max(0, vv.offsetTop) + 'px)';
+            };
+            vv.addEventListener('resize', stick);
+            vv.addEventListener('scroll', stick);
+        }
+    }
+
+    function norm(s) { return fold(String(s || '')).replace(/\s+/g, ''); }
+
+    function later() {
+        clearTimeout(fT);
+        fT = setTimeout(runFind, 250);
+    }
+
+    function openFind() {
+        if (!find) buildFind();
+        loadFuzzy();
+        var input = find.querySelector('input');
+        // 選んでいた字があればそれを、無ければ前に探した語を入れておく
+        var sel = '';
+        try { sel = String(window.getSelection() || '').trim(); } catch (e) { }
+        if (sel && sel.length <= 40 && sel.indexOf('\n') < 0) input.value = sel;
+        else if (!input.value) { try { input.value = sessionStorage.getItem(FIND_KEY) || ''; } catch (e) { } }
+        find.classList.add('on');
+        document.body.classList.add('reader-finding');
+        buildHay();
+        fQ = null;
+        // キーボードを出すには、押したその場で focus する（iPhone）
+        input.focus();
+        try { input.select(); } catch (e) { }
+        runFind();
+    }
+
+    function closeFind() {
+        if (!find || !find.classList.contains('on')) return;
+        clearTimeout(fT);
+        find.classList.remove('on');
+        find.style.transform = '';
+        document.body.classList.remove('reader-finding');
+        find.querySelector('input').blur();
+        paint();
+        fHits = []; fAt = -1; fQ = null;
+        if (window.CSS && CSS.highlights) { CSS.highlights.delete('reader-find'); CSS.highlights.delete('reader-find-cur'); }
+    }
+
+    function runFind() {
+        if (!find) return;
+        var input = find.querySelector('input');
+        var q = norm(input.value);
+        if (q === fQ) return;
+        fQ = q;
+        try { sessionStorage.setItem(FIND_KEY, input.value.trim()); } catch (e) { }
+        fHits = []; fAt = -1;
+        if (q) {
+            var src;
+            try {
+                src = window.MimuneFuzzy ? window.MimuneFuzzy.expand(q) : q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                new RegExp(src);
+            } catch (e) { src = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+            var re = new RegExp(src, 'g'), m;
+            while ((m = re.exec(fHay)) !== null) {
+                if (!m[0].length) { re.lastIndex++; continue; }
+                var a = fMap[m.index], b = fMap[m.index + m[0].length - 1] + 1;
+                var p = nodes[nodeIndex(a)].parentElement;
+                // 畳まれて見えていない所（閉じたタブなど）は数えない
+                if (p && !p.getClientRects().length) continue;
+                fHits.push([a, b]);
+                if (fHits.length >= 3000) break;
+            }
+        }
+        // いま読んでいる所から先の、最初の当たりへ（頭へは戻さない）
+        if (fHits.length) {
+            fAt = 0;
+            for (var i = 0; i < fHits.length; i++) { if (fHits[i][0] >= cur) { fAt = i; break; } }
+        }
+        paint();
+        show();
+    }
+
+    function step(d) {
+        if (!fHits.length) return;
+        fAt = (fAt + d + fHits.length) % fHits.length;
+        paint();
+        show();
+    }
+
+    function paint() {
+        var n = find && find.querySelector('.n');
+        if (n) {
+            n.textContent = !fQ ? '' : fHits.length ? (fAt + 1) + ' / ' + fHits.length : '0件';
+            n.classList.toggle('none', !!fQ && !fHits.length);
+        }
+        if (!(window.CSS && CSS.highlights && window.Highlight)) return;
+        if (!fHits.length) { CSS.highlights.delete('reader-find'); CSS.highlights.delete('reader-find-cur'); return; }
+        var all = new Highlight();
+        fHits.forEach(function (h, i) { if (i !== fAt) all.add(rangeAt(h[0], h[1])); });
+        CSS.highlights.set('reader-find', all);
+        CSS.highlights.set('reader-find-cur', new Highlight(rangeAt(fHits[fAt][0], fHits[fAt][1])));
+    }
+
+    // いまの当たりを、欄とキーボードに隠れない所（見えている高さの3割あたり）へ
+    function show() {
+        if (fAt < 0) return;
+        var r = rangeAt(fHits[fAt][0], fHits[fAt][1]);
+        var box = r.getBoundingClientRect();
+        if (!box.height && !box.width) return;
+        var vv = window.visualViewport;
+        var vh = vv ? vv.height : window.innerHeight;
+        var top = find ? find.getBoundingClientRect().bottom - (vv ? Math.max(0, vv.offsetTop) : 0) : 0;
+        if (box.top >= top + 8 && box.bottom <= vh - 24) {
+            if (!(window.CSS && CSS.highlights)) selectRange(r);
+            return;
+        }
+        window.scrollTo(0, window.scrollY + box.top - top - (vh - top) * 0.3);
+        if (!(window.CSS && CSS.highlights)) selectRange(r);
+    }
+
+    // 塗れない古いブラウザでは、いまの当たりを選んだ状態にして見せる
+    function selectRange(r) {
+        try { var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); } catch (e) { }
+    }
+
     // いま読んでいる見出しを光らせるだけで、引き出しの中は動かさない。前はスクロールのたびに
     // その見出しまで動かしていたので、引き出しの「図」「文字」「色」を押すと（押したあとに
     // 本文を同じ所へ戻すスクロールで）引き出しが見出しの一覧の下の方へ飛び、押すたびに上へ
@@ -634,17 +882,22 @@
             var h = document.documentElement.scrollHeight - window.innerHeight;
             bar.style.width = (h > 0 ? Math.min(100, (window.scrollY / h) * 100) : 0) + '%';
             var i = currentHead();
-            if (window.scrollY < 180 || i < 0) {
+            // 前は 180px 下がって、しかも最初の見出しを越えるまで出さなかった。少し下げたらすぐ出し、
+            // 最初の見出しの手前ではページの題を出す（2026-12-06、ユーザー「パンクズりすと、もう少し早めに出るようにならんぬか？」）
+            if (window.scrollY < 40) {
                 crumb.classList.remove('on');
             } else {
                 crumb.classList.add('on');
                 // ページの題は落とし、深い方から3段だけ出す。前を切ったときは … を付ける
-                var path = pathTo(i).filter(function (h) { return !h.isTitle; });
+                var path = i < 0 ? [] : pathTo(i).filter(function (h) { return !h.isTitle; });
                 var cut = path.length > 3;
                 if (cut) path = path.slice(-3);
+                if (!path.length) path = [{ text: pageName() }];
                 var html = (cut ? '<span class="sep">…</span>' : '') + path.map(function (h, k) {
                     return (k === path.length - 1 ? '<span class="tail">' : '<span>') + esc(h.text) + '</span>';
-                }).join('<span class="sep">/</span>') + chartChip() + '<span class="menu" aria-hidden="true">☰</span>';
+                }).join('<span class="sep">/</span>') + chartChip()
+                    + '<span class="find-chip" role="button" tabindex="0" title="このページ内を検索（/）" aria-label="このページ内を検索">🔍</span>'
+                    + '<span class="menu" aria-hidden="true">☰</span>';
                 if (crumb.innerHTML !== html) crumb.innerHTML = html;
             }
             markHere();
@@ -1953,34 +2206,11 @@
         });
         var x = hlBar.querySelector('.x');
         x.style.display = mode === 'edit' || (hlSel && hlOverlaps(hlSel.a, hlSel.b)) ? '' : 'none';
-        var rp = hlBar.querySelector('.rep');
-        if (rp) rp.style.display = mode === 'sel' ? '' : 'none';
         hlBar.classList.add('on');
     }
     function hlHide() {
         hlBar.classList.remove('on');
         hlSel = null; hlEdit = -1;
-    }
-
-    // 選んだ字をページ下の「誤植・修正提案」の「該当箇所」に入れて開く（2026-12-02、ユーザー「選択の右端に誤植を報告を追加した方が楽じゃね？」）
-    // 短い所だけを選んだときは、どこか分かるように前後の字も添える
-    function hlReport() {
-        var box = document.getElementById('typo-report');
-        if (!box || !hlSel) return;
-        var a = hlSel.a, b = hlSel.b, t = textOf(a, b).replace(/\s+/g, ' ').trim();
-        if (t.length < 12) {
-            var pre = textOf(Math.max(0, a - 12), a).replace(/\s+/g, ' ').replace(/^.*。/, '');
-            var post = textOf(b, b + 12).replace(/\s+/g, ' ').replace(/。.*$/, '。');
-            t = pre + '【' + t + '】' + post;
-        }
-        var q = box.querySelector('#typoQuote'), c = box.querySelector('#typoText');
-        if (q) q.value = t.length > 300 ? t.slice(0, 300) + '…' : t;
-        if (c && !c.value) c.value = '誤字';
-        box.open = true;
-        try { window.getSelection().removeAllRanges(); } catch (e) { }
-        hlHide();
-        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        if (c) setTimeout(function () { try { c.focus({ preventScroll: true }); c.select(); } catch (e) { } }, 350);
     }
 
     function hlPick(c) {
@@ -2010,6 +2240,8 @@
             '-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}',
             '#reader-hl.on{display:flex}',
             '#reader-hl span{opacity:.75;padding:0 .2rem 0 .3rem;white-space:nowrap}',
+            '#reader-hl .ico{opacity:1;color:#fff;display:flex;align-items:center;padding:0 .15rem 0 .35rem}',
+            '#reader-hl .ico svg{display:block;width:26px;height:26px;stroke:#fff}#reader-hl .ico svg path:last-child{stroke:#facc15}',
             '#reader-hl button{font:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}',
             '#reader-hl button[data-c]{width:2.1rem;height:2.1rem;border-radius:50%;border:2px solid rgba(255,255,255,.25);',
             'color:#222;font-weight:700;font-size:.78rem}',
@@ -2017,7 +2249,6 @@
             '#reader-hl button[data-c="b"]{background:#60a5fa}#reader-hl button[data-c="p"]{background:#f472b6}',
             '#reader-hl button[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.5)}',
             '#reader-hl .x{background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:.45em .9em;white-space:nowrap}',
-            '#reader-hl .rep{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:.4em .8em;white-space:nowrap;margin-left:.15rem}',
             // スマホは下の端に Safari の帯などが重なるので、少し上に出す
             '@media (pointer:coarse){#reader-hl{bottom:calc(4.6rem + env(safe-area-inset-bottom,0px))}}',
             '#reader-drawer .hl-row i{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.35em;vertical-align:-.05em}',
@@ -2032,10 +2263,18 @@
         hlBar.id = 'reader-hl';
         hlBar.setAttribute('role', 'toolbar');
         hlBar.setAttribute('aria-label', 'マーカー');
-        hlBar.innerHTML = '<span>🖍</span>' + HL_COLORS.map(function (c) {
-            return '<button type="button" data-c="' + c[0] + '" aria-label="' + c[1] + 'のマーカー">' + c[1] + '</button>';
-        }).join('') + '<button type="button" class="x">消す</button>'
-            + (document.getElementById('typo-report') ? '<button type="button" class="rep">誤植を報告</button>' : '');
+        // 頭の絵は蛍光ペン（🖍 はクレヨンで、マーカーに見えなかった）。色の丸は字を入れず色だけにする。
+        // （2026-12-06、ユーザー「マーカーの表示…直感的じゃない」「色のなかに黄、とかってかいてあるの、ちょっとダサい」）。
+        // ペンの形は Lucide の highlighter（ISC）。
+        // 前はここに「誤植を報告」（2026-12-02）もあったが、押し違えるとページの下の欄へ飛んでしまうので外した。
+        // 誤植はめったに無いので、ページの下の「誤植・修正提案」だけで足りる（2026-12-06、ユーザー「誤タップした人がページ真下にジャンプしていらつく」）
+        hlBar.innerHTML = '<span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none"'
+            + ' stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+            + '<path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/>'
+            + '<path d="M3 23h18" stroke="#facc15" stroke-width="2.4"/></svg></span>'
+            + HL_COLORS.map(function (c) {
+                return '<button type="button" data-c="' + c[0] + '" aria-label="' + c[1] + 'のマーカー" title="' + c[1] + '"></button>';
+            }).join('') + '<button type="button" class="x">消す</button>';
         document.body.appendChild(hlBar);
         // 押した瞬間に選択が外れて帯が引っ込まないように、押している間は隠さない
         hlBar.addEventListener('pointerdown', function (e) { e.preventDefault(); hlHold = true; });
@@ -2044,7 +2283,6 @@
             var btn = e.target.closest('button');
             hlHold = false;
             if (!btn) return;
-            if (btn.classList.contains('rep')) { hlReport(); return; }
             hlPick(btn.classList.contains('x') ? '' : btn.dataset.c);
         });
 
@@ -2127,7 +2365,8 @@
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         var t = e.target;
         if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
-        if (e.key === 'Escape') { closeDrawer(); return; }
+        if (e.key === 'Escape') { closeDrawer(); closeFind(); return; }
+        if (e.key === '/') { closeDrawer(); openFind(); e.preventDefault(); return; }
         if (e.key === 'ArrowLeft') { navTo('前へ'); return; }
         if (e.key === 'ArrowRight') { navTo('次へ'); return; }
         if (e.key === 'j') { jumpHead(1); e.preventDefault(); return; }
