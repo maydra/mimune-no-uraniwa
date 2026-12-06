@@ -220,7 +220,7 @@ body:not(.present) .exit { display: none; }
 .slide { display: none; }
 .stage.sl .head, .stage.sl .list { display: none; }
 .stage.sl .body { grid-row: 1 / -1; padding: 0; cursor: pointer; }
-.stage.sl .slide { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; height: 100%; font-size: var(--fs); gap: .25em; padding: 0 2cqh 7cqh; box-sizing: border-box; }
+.stage.sl .slide { display: flex; flex-direction: column; justify-content: safe center; align-items: center; text-align: center; height: 100%; font-size: var(--fs); gap: .25em; padding: 0 2cqh 7cqh; box-sizing: border-box; }
 .stage.sl.v .slide .sl-main.long { writing-mode: vertical-rl; text-align: start; max-block-size: 100%; }
 .sl-kick { font-family: var(--gothic); font-size: .32em; color: var(--ivory-dim); letter-spacing: .08em; }
 .sl-kick b { color: var(--ivory); font-weight: 500; }
@@ -238,6 +238,10 @@ body:not(.present) .exit { display: none; }
 .sl-dots i { width: 0.9cqh; height: 0.9cqh; border-radius: 50%; background: rgba(243, 236, 220, .22); }
 .sl-dots i.done { background: rgba(227, 189, 106, .5); }
 .sl-dots i.on { background: var(--gold); }
+/* 家庭盟誓はハングル＋カタカナのふりがなで1節ずつ（2026-12-06）。縦書きを選んでも横に組む */
+.sl-main.ko { writing-mode: horizontal-tb !important; text-align: center !important; font-family: "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", "Batang", var(--mincho); font-size: .42em; line-height: 2.1; word-break: keep-all; text-wrap: balance; white-space: normal; }
+.sl-main.ko .ln { display: block; }
+.sl-main.ko ruby rt { font-size: .42em; letter-spacing: 0; }
 @keyframes slIn { from { opacity: 0; transform: translateY(1.2cqh); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) { .it { transition: none; } .sl-main { animation: none; } }
@@ -298,6 +302,7 @@ body:not(.present) .exit { display: none; }
         <label><input type="checkbox" id="optMotto">年頭標語の枠</label>
         <label><input type="checkbox" id="optRuby" checked>ふりがな</label>
         <label><input type="checkbox" id="optShare" checked>★感想共有</label>
+        <label title="スライドで、家庭盟誓をハングル（カタカナのふりがな付き）で一〜八の1節ずつ出す"><input type="checkbox" id="optPledge" checked>家庭盟誓をハングルで（スライド）</label>
       </div>
       <button type="button" id="reset">入力を消して最初に戻す</button>
     </div>
@@ -343,7 +348,7 @@ body:not(.present) .exit { display: none; }
   const OLD_MOTTO = '創造主・天の父母様に実体で侍って生きる\n天一国13年、全世界の祝福家庭は、\n真の父母様と一つになった選民として\n責任を果たす天一国の真の子女になろう！';
   const DEFAULT_MOTTO = '創造主・天の父母様に実体で侍って生きる\n天一国14年、全世界の祝福家庭は、\n真の父母様と一つになった選民として\n責任を果たす天一国の真の子女になろう！';
   const fields = ['mc','rep','thanks','kind','date','tYear','tDate','song1','song2','kundoku','sermonKind','sermonTitle','motto'];
-  const checks = ['optMokuto','optMotto','optRuby','optShare'];
+  const checks = ['optMokuto','optMotto','optRuby','optShare','optPledge'];
   let dir = 'v';
   let layout = 'list';   // list・photo（お写真＋一覧）・slide（お写真＋1項目ずつ）
   let cur = -1;
@@ -447,7 +452,7 @@ body:not(.present) .exit { display: none; }
     add({ main: '開会', extra: `${who(mc ? mc : '', '司会者')}<span class="nm">が開会宣言</span>`, with: true });
     add({ quote: true, html: `「ただ今から、${when}を始めます」` });
     add({ main: '敬拝' });
-    add({ main: `${R('家庭盟誓','カヂョンメンセ')}唱和`, href: SITE + 'family_pledge.html' });
+    add({ main: `${R('家庭盟誓','カヂョンメンセ')}唱和`, href: SITE + 'family_pledge.html', pledge: true });
     add({ main: '年頭標語唱和', href: SITE + 'family_pledge.html#motto', big: esc($('motto').value.trim()) });
     add({ main: `代表報告${R('祈祷','きとう')}`, extra: who(rep, '代表者') });
     add({ main: `聖歌${R('讃美','さんび')}`, extra: sub($('song1').value.trim()) });
@@ -493,9 +498,32 @@ body:not(.present) .exit { display: none; }
   // スライドの1枚ずつ: 引用（開会・閉会の言葉）は前の項目と同じ1枚にまとめる
   function slideSteps(list) {
     const steps = [];
-    list.forEach((it) => { if (it.quote) { if (steps.length) steps[steps.length - 1].quote = it.html; } else steps.push({ ...it }); });
+    list.forEach((it) => {
+      if (it.quote) { if (steps.length) steps[steps.length - 1].quote = it.html; return; }
+      // 家庭盟誓は一〜八を1枚ずつ
+      if (it.pledge && pledge && $('optPledge').checked) {
+        pledge.forEach((pl, k) => steps.push({ main: `${it.main}　${'一二三四五六七八'[k]}`, ko: pl.lines, num: pl.num }));
+        return;
+      }
+      steps.push({ ...it });
+    });
     return steps;
   }
+
+  // 家庭盟誓の本文は family_pledge.html から読む（1か所で直せば両方に効く）。読めなければ1枚のまま
+  let pledge = null;
+  fetch(SITE + 'family_pledge.html').then((r) => r.ok ? r.text() : Promise.reject()).then((t) => {
+    const doc = new DOMParser().parseFromString(t, 'text/html');
+    const out = [];
+    for (let i = 1; i <= 8; i++) {
+      const h = doc.getElementById(String(i));
+      const sec = h && h.closest('section');
+      if (!sec) return;
+      out.push({ num: h.textContent.trim(), lines: [...sec.querySelectorAll('p.line')].map((p) => p.innerHTML.replace(/\s+/g, ' ').trim()) });
+    }
+    pledge = out;
+    render();
+  }).catch(() => {});
   function slideHTML(list, D, kind, mc) {
     const steps = slideSteps(list);
     const dots = `<div class="sl-dots">${steps.map((_, i) => `<i class="${i === cur ? 'on' : i < cur ? 'done' : ''}"></i>`).join('')}</div>`;
@@ -508,7 +536,9 @@ body:not(.present) .exit { display: none; }
     const next = steps[cur + 1];
     // 開会・閉会は言葉を大きく、年頭標語唱和は標語そのものを大きく出す
     const long = st.quote || st.big;
-    const body = long
+    const body = st.ko
+      ? `<div class="sl-kick">${st.main}</div><div class="sl-main long ko" lang="ko">${st.ko.map((l) => `<span class="ln">${l}</span>`).join('')}</div>`
+      : long
       ? `<div class="sl-kick">${st.main}${st.extra || ''}</div><div class="sl-main long">${st.quote || st.big}</div>`
       : `<div class="sl-main">${st.main}</div>${st.extra ? `<div class="sl-sub">${st.extra}</div>` : ''}`;
     return body + (next ? `<div class="sl-next">次：${next.main}</div>` : '') + dots;
@@ -557,8 +587,15 @@ body:not(.present) .exit { display: none; }
   // スライドは、引用や標語のような長い字も含めて、右の枠に収まるかぎり大きく
   function fitSlide(stage, h) {
     const sl = $('slide');
-    const over = () => sl.scrollHeight > sl.clientHeight + 1 || sl.scrollWidth > sl.clientWidth + 1
-      || [...sl.querySelectorAll('.sl-main')].some((m) => m.scrollWidth > sl.clientWidth + 1 || m.scrollHeight > sl.clientHeight + 1);
+    // 中身（下の「次：」と点を除く）が、上下の余白の内側に収まっているか。offset で測る（出てくる動きの transform に左右されない）
+    const over = () => {
+      const cs = getComputedStyle(sl);
+      const top = sl.offsetTop + parseFloat(cs.paddingTop) - 1;
+      const bottom = sl.offsetTop + sl.clientHeight - parseFloat(cs.paddingBottom) + 1;
+      const kids = [...sl.children].filter((el) => !el.matches('.sl-next, .sl-dots'));
+      return sl.scrollWidth > sl.clientWidth + 1 || kids.some((el) => el.offsetTop < top || el.offsetTop + el.offsetHeight > bottom
+        || el.scrollWidth > el.clientWidth + 1 || el.offsetWidth > sl.clientWidth + 1);
+    };
     const set = (fs) => stage.style.setProperty('--fs', (fs * h / 100) + 'px');
     let lo = 3, hi = 26;
     for (let k = 0; k < 14; k++) {
