@@ -208,7 +208,39 @@ body.present.inwin { position: fixed; inset: 0; }
 body:not(.present) .exit { display: none; }
 .exit button[hidden] { display: none; }
 
-@media (prefers-reduced-motion: reduce) { .it { transition: none; } }
+/* お写真を舞台の左に置く（2026-12-06）。高さいっぱい、幅は写真の縦横比のまま */
+.pic { display: none; }
+.stage.ph { grid-template-columns: auto minmax(0, 1fr); column-gap: 4cqh; }
+.stage.ph .pic { display: block; grid-column: 1; grid-row: 1 / -1; align-self: center; }
+.stage.ph .pic img { display: block; height: 91.5cqh; width: auto; border-radius: 0.5cqh; box-shadow: 0 0 0 0.2cqh rgba(227, 189, 106, .45), 0 1cqh 4cqh rgba(0, 0, 0, .45); }
+.stage.ph .head, .stage.ph .body { grid-column: 2; }
+.stage.ph .head .ttl { font-size: 5cqh; }
+
+/* スライド: 1項目ずつデカ文字で。矢印・クリックで進む */
+.slide { display: none; }
+.stage.sl .head, .stage.sl .list { display: none; }
+.stage.sl .body { grid-row: 1 / -1; padding: 0; cursor: pointer; }
+.stage.sl .slide { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; height: 100%; font-size: var(--fs); gap: .25em; padding: 0 2cqh 7cqh; box-sizing: border-box; }
+.stage.sl.v .slide .sl-main.long { writing-mode: vertical-rl; text-align: start; max-block-size: 100%; }
+.sl-kick { font-family: var(--gothic); font-size: .32em; color: var(--ivory-dim); letter-spacing: .08em; }
+.sl-kick b { color: var(--ivory); font-weight: 500; }
+.sl-main { font-weight: 800; color: var(--gold); line-height: 1.35; letter-spacing: .06em; white-space: nowrap; animation: slIn .45s ease-out; }
+/* 長い字（開会・閉会の言葉、標語）は文節で折り返す */
+.sl-main.long { font-size: .5em; font-weight: 700; color: var(--ivory); letter-spacing: .02em; line-height: 1.6; white-space: pre-line; word-break: auto-phrase; text-wrap: balance; }
+.sl-main ruby rt { font-size: .32em; font-family: var(--gothic); color: var(--ivory-dim); font-weight: 400; }
+.sl-sub { font-family: var(--gothic); font-size: .36em; color: var(--ivory-dim); white-space: nowrap; }
+.sl-sub b { color: var(--ivory); font-family: var(--mincho); font-weight: 700; font-size: 1.2em; }
+.sl-cover { font-size: .5em; letter-spacing: .1em; }
+.sl-cover small { display: block; font-size: .55em; color: var(--ivory); letter-spacing: .06em; margin-bottom: .2em; }
+.sl-date { font-family: var(--gothic); font-size: .26em; color: var(--ivory-dim); line-height: 1.7; margin-top: .6em; }
+.sl-next { position: absolute; right: 1cqh; bottom: 0; font-family: var(--gothic); font-size: 2.6cqh; color: var(--ivory-dim); opacity: .75; }
+.sl-dots { position: absolute; left: 0; right: 0; bottom: 0.4cqh; display: flex; justify-content: center; gap: 0.9cqh; }
+.sl-dots i { width: 0.9cqh; height: 0.9cqh; border-radius: 50%; background: rgba(243, 236, 220, .22); }
+.sl-dots i.done { background: rgba(227, 189, 106, .5); }
+.sl-dots i.on { background: var(--gold); }
+@keyframes slIn { from { opacity: 0; transform: translateY(1.2cqh); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) { .it { transition: none; } .sl-main { animation: none; } }
 </style>
 
 </head>
@@ -277,21 +309,27 @@ body:not(.present) .exit { display: none; }
         <button type="button" id="dirV" aria-pressed="true">縦書き</button>
         <button type="button" id="dirH" aria-pressed="false">横書き</button>
       </div>
+      <div class="seg" role="group" aria-label="見せ方">
+        <button type="button" id="layList" aria-pressed="true">一覧</button>
+        <button type="button" id="layPhoto" aria-pressed="false" title="お写真を式次第の左に並べる">お写真＋一覧</button>
+        <button type="button" id="laySlide" aria-pressed="false" title="左にお写真、右に今の項目だけを大きく。→ やクリックで次へ">スライド</button>
+      </div>
       <button type="button" id="prev">◀ 前</button>
       <button type="button" id="next">次 ▶</button>
       <button type="button" id="clear">灯りを消す</button>
       <button type="button" class="primary" id="present">全画面で表示</button>
       <button type="button" id="presentWin" title="ブラウザのウィンドウの中いっぱいに出す（ほかのアプリと並べて使える）">ウィンドウ内で最大化</button>
       <button type="button" id="photo" title="真の御父母様のお写真を別のウィンドウに出す（もう1台の画面やプロジェクターへ移せる）">お写真を表示する</button>
-      <span class="hint">項目をクリック、または → / Space で進行</span>
+      <span class="hint">項目（スライドは画面）をクリック、または → / Space で進行</span>
     </div>
     <div class="frame" id="frame">
       <div class="stage v" id="stage">
+        <div class="pic"><img src="photos/tp2.jpg" alt="真の御父母様"></div>
         <div class="head">
           <div class="ttl" id="ttl"></div>
           <div class="meta" id="meta"></div>
         </div>
-        <div class="body"><div class="list" id="list"></div></div>
+        <div class="body"><div class="list" id="list"></div><div class="slide" id="slide"></div></div>
       </div>
     </div>
   </div>
@@ -307,6 +345,7 @@ body:not(.present) .exit { display: none; }
   const fields = ['mc','rep','thanks','kind','date','tYear','tDate','song1','song2','kundoku','sermonKind','sermonTitle','motto'];
   const checks = ['optMokuto','optMotto','optRuby','optShare'];
   let dir = 'v';
+  let layout = 'list';   // list・photo（お写真＋一覧）・slide（お写真＋1項目ずつ）
   let cur = -1;
 
   const pad = (n) => String(n).padStart(2, '0');
@@ -337,6 +376,7 @@ body:not(.present) .exit { display: none; }
     fields.forEach((f) => s[f] = $(f).value);
     checks.forEach((c) => s[c] = $(c).checked);
     s.dir = dir;
+    s.layout = layout;
     s.mottoOff = 1;
     return s;
   };
@@ -352,6 +392,7 @@ body:not(.present) .exit { display: none; }
       // 年頭標語の枠は既定で出さない（2026-11-29）。前に保存した「出す」は一度だけ外す
       if (!s.mottoOff) $('optMotto').checked = false;
       if (s.dir === 'h' || s.dir === 'v') dir = s.dir;
+      if (['list', 'photo', 'slide'].includes(s.layout)) layout = s.layout;
       if ($('motto').value === OLD_MOTTO) $('motto').value = DEFAULT_MOTTO;
       // 日付は毎回「今日」から。前回の天暦の手入力は日付が変わると合わないので捨てる
       $('tYear').value = ''; $('tDate').value = '';
@@ -400,34 +441,40 @@ body:not(.present) .exit { display: none; }
     const sermon = sk === 'sermon' ? '説教' : sk === 'video' ? `映像${R('視聴','しちょう')}` : `説教または映像${R('視聴','しちょう')}`;
     const when = `${R('天一国','てんいちこく')}${D.year}年 ${R('天暦','てんれき')}${D.tm}月${D.tdd}日、陽暦${D.m}月${D.d}日、${esc(kind)}`;
     const list = [];
-    if ($('optMokuto').checked) list.push({ html: `${R('黙祷','もくとう')}` });
-    list.push({ html: `開会${who(mc ? mc : '', '司会者')}<span class="nm">が開会宣言</span>`, with: true });
-    list.push({ quote: true, html: `「ただ今から、${when}を始めます」` });
-    list.push({ html: '敬拝' });
-    list.push({ html: `${R('家庭盟誓','カヂョンメンセ')}唱和`, href: SITE + 'family_pledge.html' });
-    list.push({ html: '年頭標語唱和', href: SITE + 'family_pledge.html#motto' });
-    list.push({ html: `代表報告${R('祈祷','きとう')}${who(rep, '代表者')}` });
-    list.push({ html: `聖歌${R('讃美','さんび')}${sub($('song1').value.trim())}` });
-    list.push({ html: `${R('み言','ことば')}訓読${sub($('kundoku').value.trim())}` });
-    list.push({ html: `${sermon}${sub($('sermonTitle').value.trim())}` });
-    list.push({ html: `聖歌${R('讃美','さんび')}${sub($('song2').value.trim())}` });
-    list.push({ html: 'お知らせ' });
-    list.push({ html: `感謝${R('祈祷','きとう')}${who(thanks, '代表者')}` });
-    list.push({ html: `全体${R('祈祷','きとう')}` });
-    list.push({ html: '敬拝' });
-    list.push({ html: `閉会${who(mc ? mc : '', '司会者')}<span class="nm">が閉会宣言</span>`, with: true });
-    list.push({ quote: true, html: `「以上で、${when}を終わります」` });
+    // main は項目の名前、extra は名前のあとの添え書き（一覧では続けて、スライドでは下に小さく出す）
+    const add = (o) => { o.html = o.quote ? o.html : o.main + (o.extra || ''); list.push(o); };
+    if ($('optMokuto').checked) add({ main: `${R('黙祷','もくとう')}` });
+    add({ main: '開会', extra: `${who(mc ? mc : '', '司会者')}<span class="nm">が開会宣言</span>`, with: true });
+    add({ quote: true, html: `「ただ今から、${when}を始めます」` });
+    add({ main: '敬拝' });
+    add({ main: `${R('家庭盟誓','カヂョンメンセ')}唱和`, href: SITE + 'family_pledge.html' });
+    add({ main: '年頭標語唱和', href: SITE + 'family_pledge.html#motto', big: esc($('motto').value.trim()) });
+    add({ main: `代表報告${R('祈祷','きとう')}`, extra: who(rep, '代表者') });
+    add({ main: `聖歌${R('讃美','さんび')}`, extra: sub($('song1').value.trim()) });
+    add({ main: `${R('み言','ことば')}訓読`, extra: sub($('kundoku').value.trim()) });
+    add({ main: sermon, extra: sub($('sermonTitle').value.trim()) });
+    add({ main: `聖歌${R('讃美','さんび')}`, extra: sub($('song2').value.trim()) });
+    add({ main: 'お知らせ' });
+    add({ main: `感謝${R('祈祷','きとう')}`, extra: who(thanks, '代表者') });
+    add({ main: `全体${R('祈祷','きとう')}` });
+    add({ main: '敬拝' });
+    add({ main: '閉会', extra: `${who(mc ? mc : '', '司会者')}<span class="nm">が閉会宣言</span>`, with: true });
+    add({ quote: true, html: `「以上で、${when}を終わります」` });
+    // スライドだけ、最後に感想共有の1枚を足す
+    if ($('optShare').checked) list.push({ slideOnly: true, main: '感想共有', extra: '<span class="nm">礼拝後に、感想共有の時間を持ちましょう</span>' });
     return { list, D, kind, mc };
   }
 
   function render() {
     const { list, D, kind, mc } = items();
     const stage = $('stage');
-    stage.className = 'stage ' + dir + (cur >= 0 ? ' live' : '') + ($('optRuby').checked ? '' : ' noruby');
+    stage.className = 'stage ' + dir + (cur >= 0 ? ' live' : '') + ($('optRuby').checked ? '' : ' noruby')
+      + (layout !== 'list' ? ' ph' : '') + (layout === 'slide' ? ' sl' : '');
     $('ttl').innerHTML = `<small>${esc(kind)}</small>式次第`;
     $('meta').innerHTML = `天一国${esc(D.year)}年 天暦${esc(D.tm)}月${esc(D.tdd)}日<br>陽暦 ${D.y}年${D.m}月${D.d}日（${D.wd}）${mc ? `　司会 <b>${esc(mc)}</b>` : ''}`;
     let n = 0;
     const html = list.map((it) => {
+      if (it.slideOnly) return '';
       if (it.quote) return `<div class="it quote" data-q="1">${it.html}</div>`;
       const i = n++;
       return `<div class="it${it.with ? ' with' : ''}${i === cur ? ' on' : ''}" data-i="${i}"><span class="mk">${i === cur ? '◆' : '◇'}</span>${it.href ? `<a class="go" href="${esc(it.href)}" target="_blank" rel="noopener">${it.html}</a>` : it.html}</div>`;
@@ -437,8 +484,34 @@ body:not(.present) .exit { display: none; }
       ? `<div class="motto"><span class="mh">年頭標語</span>${esc($('motto').value.trim())}</div>` : '';
     $('list').innerHTML = html + share + motto;
     $('list').dataset.count = n;
+    $('slide').innerHTML = layout === 'slide' ? slideHTML(list, D, kind, mc) : '';
+    if (layout === 'slide') $('list').dataset.count = slideSteps(list).length;
     kanjiDigits(stage);
     fit();
+  }
+
+  // スライドの1枚ずつ: 引用（開会・閉会の言葉）は前の項目と同じ1枚にまとめる
+  function slideSteps(list) {
+    const steps = [];
+    list.forEach((it) => { if (it.quote) { if (steps.length) steps[steps.length - 1].quote = it.html; } else steps.push({ ...it }); });
+    return steps;
+  }
+  function slideHTML(list, D, kind, mc) {
+    const steps = slideSteps(list);
+    const dots = `<div class="sl-dots">${steps.map((_, i) => `<i class="${i === cur ? 'on' : i < cur ? 'done' : ''}"></i>`).join('')}</div>`;
+    if (cur < 0) {
+      return `<div class="sl-main sl-cover"><small>${esc(kind)}</small>式次第</div>`
+        + `<div class="sl-date">天一国${esc(D.year)}年 天暦${esc(D.tm)}月${esc(D.tdd)}日<br>陽暦 ${D.y}年${D.m}月${D.d}日（${D.wd}）${mc ? `　司会 <b>${esc(mc)}</b>` : ''}</div>`
+        + (steps.length ? `<div class="sl-next">次：${steps[0].main}</div>` : '') + dots;
+    }
+    const st = steps[cur];
+    const next = steps[cur + 1];
+    // 開会・閉会は言葉を大きく、年頭標語唱和は標語そのものを大きく出す
+    const long = st.quote || st.big;
+    const body = long
+      ? `<div class="sl-kick">${st.main}${st.extra || ''}</div><div class="sl-main long">${st.quote || st.big}</div>`
+      : `<div class="sl-main">${st.main}</div>${st.extra ? `<div class="sl-sub">${st.extra}</div>` : ''}`;
+    return body + (next ? `<div class="sl-next">次：${next.main}</div>` : '') + dots;
   }
 
   // 式次第の中の数字は漢数字に。4桁以上（西暦）は「二〇二六」、それ以外は「二十五」
@@ -463,6 +536,7 @@ body:not(.present) .exit { display: none; }
     const stage = $('stage'), body = stage.querySelector('.body'), list = $('list');
     const h = $('frame').clientHeight;
     if (!h) return;
+    if (layout === 'slide') return fitSlide(stage, h);
     const over = () => dir === 'v'
       ? list.scrollWidth > body.clientWidth + 1 || list.scrollHeight > body.clientHeight + 1
       : list.scrollHeight > body.clientHeight + 1;
@@ -480,6 +554,21 @@ body:not(.present) .exit { display: none; }
     }
   }
 
+  // スライドは、引用や標語のような長い字も含めて、右の枠に収まるかぎり大きく
+  function fitSlide(stage, h) {
+    const sl = $('slide');
+    const over = () => sl.scrollHeight > sl.clientHeight + 1 || sl.scrollWidth > sl.clientWidth + 1
+      || [...sl.querySelectorAll('.sl-main')].some((m) => m.scrollWidth > sl.clientWidth + 1 || m.scrollHeight > sl.clientHeight + 1);
+    const set = (fs) => stage.style.setProperty('--fs', (fs * h / 100) + 'px');
+    let lo = 3, hi = 26;
+    for (let k = 0; k < 14; k++) {
+      const mid = (lo + hi) / 2;
+      set(mid);
+      if (over()) hi = mid; else lo = mid;
+    }
+    set(lo);
+  }
+
   const count = () => Number($('list').dataset.count || 0);
   const go = (i) => { cur = Math.max(-1, Math.min(count() - 1, i)); render(); };
 
@@ -487,12 +576,23 @@ body:not(.present) .exit { display: none; }
     const el = e.target.closest('.it[data-i]');
     if (el) go(Number(el.dataset.i) === cur ? -1 : Number(el.dataset.i));
   });
+  // スライドは舞台のどこを押しても次へ（最後の1枚のあとは表紙に戻る）
+  $('slide').addEventListener('click', (e) => { if (!e.target.closest('a')) go(cur + 1 >= count() ? -1 : cur + 1); });
   $('next').onclick = () => go(cur + 1);
   $('prev').onclick = () => go(cur - 1);
   $('clear').onclick = () => go(-1);
   const setDir = (d) => { dir = d; $('dirV').setAttribute('aria-pressed', d === 'v'); $('dirH').setAttribute('aria-pressed', d === 'h'); save(); render(); };
   $('dirV').onclick = () => setDir('v');
   $('dirH').onclick = () => setDir('h');
+  const setLayout = (l) => {
+    layout = l;
+    [['layList', 'list'], ['layPhoto', 'photo'], ['laySlide', 'slide']].forEach(([id, v]) => $(id).setAttribute('aria-pressed', l === v));
+    save(); render();
+    if (cur >= count()) { cur = count() - 1; render(); }
+  };
+  $('layList').onclick = () => setLayout('list');
+  $('layPhoto').onclick = () => setLayout('photo');
+  $('laySlide').onclick = () => setLayout('slide');
 
   let wake = null;
   // 全画面にするか、ブラウザのウィンドウの中いっぱいに出すか（2026-11-29）。選んだ方を覚える
@@ -573,6 +673,7 @@ body:not(.present) .exit { display: none; }
 
   load();
   setDir(dir);
+  setLayout(layout);
 })();
 </script>
 
