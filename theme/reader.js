@@ -2223,6 +2223,106 @@
         hlDone();
     }
 
+    // ---- 選んだ所へのリンク（2026-12-07） -----------------------------------
+    // 帯の🔗で「ページの URL#s=始めの字.字数.照合」をコピーする。開いた人のページでは、その所に色を付けて画面のまん中へ。
+    // Chrome の「ハイライトへのリンク」（#:~:text=…）は長くて読めず、ブラウザによっては効かないので、自前で短く作る
+    // （ユーザー「コピーした場所を強調してリンク共有したい時、Chromeとかの機能に依存せず、すっきりしたリンクで共有したい」）。
+    // 位置はマーカーと同じ「本文の何文字目か」（36進）。照合は字の短い指紋で、誤植直しで字がずれたら近くで探し直す
+    function shareSum(t) {
+        var h = 2166136261;
+        for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); }
+        return ((h >>> 0) % 46656).toString(36);
+    }
+
+    function shareCopy() {
+        var m = hlEdit >= 0 && hls[hlEdit] ? hls[hlEdit] : hlSel;
+        if (!m) return;
+        var url = location.origin + location.pathname + '#s=' + m.a.toString(36) + '.'
+            + (m.b - m.a).toString(36) + '.' + shareSum(textOf(m.a, m.b));
+        if (!document.getElementById('reader-style')) css();   // 短いページは toast の見た目がまだ無い
+        var done = function () { toast('この所へのリンクをコピーしました'); };
+        var fallback = function () {
+            var ta = document.createElement('textarea');
+            ta.value = url;
+            ta.setAttribute('readonly', '');
+            ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+            document.body.appendChild(ta);
+            ta.select();
+            var ok = false;
+            try { ok = document.execCommand('copy'); } catch (e) { }
+            ta.remove();
+            if (ok) done(); else toast('コピーできませんでした');
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, fallback);
+        else fallback();
+        try { window.getSelection().removeAllRanges(); } catch (e) { }
+        hlHide();
+    }
+
+    function shareOpen() {
+        var q = location.hash.match(/^#s=([0-9a-z]+)\.([0-9a-z]+)(?:\.([0-9a-z]{1,3}))?$/);
+        if (!q) return;
+        var a = parseInt(q[1], 36), len = parseInt(q[2], 36), sum = q[3];
+        if (!(len > 0) || a < 0) return;
+        if (sum && shareSum(textOf(a, a + len)) !== sum) {
+            // 字がずれていたら、同じ指紋の所をいちばん近くで探す（前後2万字まで）
+            var full = nodes.map(function (n) { return n.nodeValue; }).join('');
+            var best = -1;
+            for (var d = 1; d <= 20000 && best < 0; d++) {
+                [a - d, a + d].forEach(function (k) {
+                    if (best < 0 && k >= 0 && k + len <= full.length && shareSum(full.substr(k, len)) === sum) best = k;
+                });
+            }
+            if (best < 0) return;
+            a = best;
+        }
+        var b = Math.min(total, a + len);
+        // 字のノードを切って <mark> で包む（hlPaint と同じやり方。字の数は変わらない）
+        var parts = [];
+        for (var i = nodeIndex(a); i < nodes.length && starts[i] < b; i++) {
+            var s = Math.max(0, a - starts[i]), e = Math.min(nodes[i].nodeValue.length, b - starts[i]);
+            if (e > s) parts.push([nodes[i], s, e]);
+        }
+        parts.reverse().forEach(function (p) {
+            var n = p[0];
+            if (p[2] < n.nodeValue.length) n.splitText(p[2]);
+            if (p[1] > 0) n = n.splitText(p[1]);
+            var mk = document.createElement('mark');
+            mk.className = 'reader-share';
+            n.parentNode.insertBefore(mk, n);
+            mk.appendChild(n);
+        });
+        collect();
+        // ガチャの一節と同じく、触られるまで何度か画面のまん中へ入れ直す。そのあいだはしおりを残さない
+        held = true;
+        var go = function () {
+            if (!held) return;
+            var top = posTop(a);
+            if (top === null) return;
+            var first = document.querySelector('mark.reader-share');
+            var last = document.querySelectorAll('mark.reader-share');
+            last = last[last.length - 1];
+            var h = first && last ? last.getBoundingClientRect().bottom - first.getBoundingClientRect().top : 0;
+            var room = window.innerHeight - TOP - 70;
+            var keep = TOP + Math.max(24, (room - h) / 2);
+            if (Math.abs(top - keep) < 2) return;
+            var st = document.documentElement.style, was = st.scrollBehavior;
+            st.scrollBehavior = 'auto';
+            restoring = true;
+            window.scrollTo(0, Math.max(0, window.scrollY + top - keep));
+            setTimeout(function () { restoring = false; }, 60);
+            st.scrollBehavior = was;
+        };
+        var touch = function () {
+            held = false;
+            ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { window.removeEventListener(ev, touch); });
+        };
+        ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { window.addEventListener(ev, touch, { passive: true }); });
+        [0, 100, 300, 600, 1000, 1600, 2500, 4000].forEach(function (ms) { setTimeout(go, ms); });
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(go);
+        window.addEventListener('load', function () { go(); requestAnimationFrame(function () { requestAnimationFrame(go); }); });
+    }
+
     function hlCss() {
         var s = document.createElement('style');
         s.id = 'reader-hl-style';
@@ -2248,6 +2348,12 @@
             '#reader-hl button[data-c="y"]{background:#facc15}#reader-hl button[data-c="g"]{background:#4ade80}',
             '#reader-hl button[data-c="b"]{background:#60a5fa}#reader-hl button[data-c="p"]{background:#f472b6}',
             '#reader-hl button[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.5)}',
+            '#reader-hl .lk{background:rgba(255,255,255,.16);color:#fff;border-radius:50%;width:2.1rem;height:2.1rem;padding:0;',
+            'display:flex;align-items:center;justify-content:center}#reader-hl .lk svg{display:block}',
+            // 原理講論はもともと地に色があるので、色だけでなく太い下線でも分かるようにする
+            'mark.reader-share{background-color:rgba(250,204,21,.5);color:inherit;padding:0;text-decoration:underline 3px #f97316;',
+            'text-underline-offset:.22em;-webkit-text-decoration:underline 3px #f97316;-webkit-box-decoration-break:clone;box-decoration-break:clone}',
+            'body.dark-mode mark.reader-share,body.dark mark.reader-share{background-color:rgba(250,204,21,.3)}',
             '#reader-hl .x{background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:.45em .9em;white-space:nowrap}',
             // スマホは下の端に Safari の帯などが重なるので、少し上に出す
             '@media (pointer:coarse){#reader-hl{bottom:calc(4.6rem + env(safe-area-inset-bottom,0px))}}',
@@ -2274,7 +2380,11 @@
             + '<path d="M3 23h18" stroke="#facc15" stroke-width="2.4"/></svg></span>'
             + HL_COLORS.map(function (c) {
                 return '<button type="button" data-c="' + c[0] + '" aria-label="' + c[1] + 'のマーカー" title="' + c[1] + '"></button>';
-            }).join('') + '<button type="button" class="x">消す</button>';
+            }).join('') + '<button type="button" class="lk" aria-label="この所へのリンクをコピー" title="リンクをコピー">'
+            + '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+            + '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>'
+            + '<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button>'
+            + '<button type="button" class="x">消す</button>';
         document.body.appendChild(hlBar);
         // 押した瞬間に選択が外れて帯が引っ込まないように、押している間は隠さない
         hlBar.addEventListener('pointerdown', function (e) { e.preventDefault(); hlHold = true; });
@@ -2283,11 +2393,13 @@
             var btn = e.target.closest('button');
             hlHold = false;
             if (!btn) return;
+            if (btn.classList.contains('lk')) { shareCopy(); return; }
             hlPick(btn.classList.contains('x') ? '' : btn.dataset.c);
         });
 
         hls = hlRead();
         if (hls.length) { hlRelocate(); hlPaint(); }
+        shareOpen();
 
         document.addEventListener('selectionchange', function () {
             clearTimeout(hlT);
