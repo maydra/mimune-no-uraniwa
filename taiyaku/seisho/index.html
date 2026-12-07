@@ -46,6 +46,14 @@ try{var c=JSON.parse(localStorage.getItem("bible.theme"));if(c!=="light"&&c!=="d
   .grp{display:flex;gap:6px;align-items:center}
   /* 画面の言語。本文の言語ボタンと取り違えないよう、地球の印と区切り線を付ける */
   .uigrp{padding-left:10px;border-left:1px solid var(--line)}
+  /* 「Aa」の小窓（文字の大きさ・配色・画面の言語）。使わない人の邪魔にならないようしまう */
+  #viewpop{position:absolute;right:var(--pad);top:100%;margin-top:6px;z-index:40;
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    box-shadow:0 6px 24px rgba(0,0,0,.18);padding:10px;display:flex;flex-direction:column;gap:8px}
+  #viewpop[hidden]{display:none}
+  #viewpop .vrow{display:flex;gap:6px;align-items:center}
+  #view{font-weight:700;letter-spacing:.02em}
+  #langs button{min-width:2.6em}
   .spacer{flex:1}
   .hint{color:var(--muted);font-size:13px}
   .pos{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;white-space:nowrap}
@@ -143,6 +151,26 @@ try{var c=JSON.parse(localStorage.getItem("bible.theme"));if(c!=="light"&&c!=="d
     .cell{break-inside:avoid}
     .cell.on{background:none;box-shadow:none}
   }
+  /* 2026-12-07 小さめのバー */
+  /* ユーザー「ページ間移動の◀▶もあまり使わなそう」「最小状態で三言語表示非表示できるように」
+     「uiぜんたいをもうすこしちっちゃく」。◀▶は隠すだけ（← → のキーと章の選択で動ける）。
+     言語のボタンはたたんだときも見える上の段に移す */
+  #prev,#next{display:none}
+  header .bar{gap:6px;padding:6px var(--pad)}
+  header .bar + .bar{padding-top:0}
+  header .bar button,header .bar select,header .bar input{font-size:13.5px;padding:4px 9px;border-radius:7px}
+  #langs button{min-width:2.3em;padding:4px 7px}
+  #viewpop button,#viewpop select{font-size:13.5px;padding:4px 9px}
+  @media (max-width:760px){
+    header .bar{gap:5px;padding:6px var(--pad)}
+    header .bar button,header .bar select,header .bar input{font-size:14px;padding:6px 9px}
+    #langs button{padding:6px 7px}
+    #sec{flex:1 1 110px}
+  }
+  @media (max-width:480px){ .pos{display:none} }
+  /* 上の◀▶の代わりに、本文の終わりに前後の節へのボタン */
+  .secnav{display:flex;justify-content:space-between;gap:10px;max-width:1600px;margin:18px auto 40px;padding:0 var(--pad)}
+  .secnav button{font:inherit;font-size:14px;padding:8px 14px;border-radius:8px}
 </style>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXQ0QTBYTR"></script>
@@ -164,27 +192,28 @@ try{var c=JSON.parse(localStorage.getItem("bible.theme"));if(c!=="light"&&c!=="d
     <select id="chap"></select>
     <button id="prev">◀</button>
     <button id="next">▶</button>
+    <div class="grp" id="langs"></div>
     <div class="spacer"></div>
     <span class="pos" id="pos"></span>
     <button id="toggle" aria-expanded="true">▴</button>
   </div>
   <div id="tools">
     <div class="bar">
-      <div class="grp" id="langs"></div>
       <input id="q" autocomplete="off">
       <div class="spacer"></div>
       <div class="grp">
         <button id="layout">横3列</button>
-        <button id="small">A−</button>
-        <button id="big">A＋</button>
-        <button id="theme">◐</button>
       </div>
-      <div class="grp uigrp">
-        <select id="ui">
+      <div class="grp">
+        <button id="view" aria-expanded="false" aria-haspopup="true">Aa</button>
+      </div>
+      <div id="viewpop" hidden>
+        <div class="vrow"><button id="small">A−</button><button id="big">A＋</button><button id="theme">◐</button></div>
+        <div class="vrow"><select id="ui">
           <option value="ja">🌐 日本語</option>
           <option value="ko">🌐 한국어</option>
           <option value="en">🌐 English</option>
-        </select>
+        </select></div>
       </div>
     </div>
     <div class="bar">
@@ -224,7 +253,7 @@ try{var c=JSON.parse(localStorage.getItem("bible.theme"));if(c!=="light"&&c!=="d
       rows: "横3列", cols: "縦3列", layoutT: "縦3列（横並び） / 横3列（縦積み）",
       smallT: "文字を小さく", bigT: "文字を大きく", themeT: "配色", theme: { system: "端末の設定に合わせる", light: "明るい", dark: "暗い" }, uiT: "画面の言語",
       hint: "節をクリックで印 ／ ↑↓ で読み進める ／ ←→ で章を移動",
-      hintTouch: "節をタップで印 ／ ◀ ▶ で章を移動",
+      hintTouch: "節をタップで印",
       pos: (i, n, v) => `${i} / ${n}　${v} 節`,
       loading: "読み込み中…",
       nodata: "データがありません（python build.py を実行してください）",
@@ -259,7 +288,7 @@ try{var c=JSON.parse(localStorage.getItem("bible.theme"));if(c!=="light"&&c!=="d
       rows: "가로 3줄", cols: "세로 3단", layoutT: "세로 3단(나란히) / 가로 3줄(쌓기)",
       smallT: "글자 작게", bigT: "글자 크게", themeT: "배색", theme: { system: "기기 설정에 따름", light: "밝게", dark: "어둡게" }, uiT: "화면 언어",
       hint: "절을 클릭하면 표시 ／ ↑↓ 로 읽어 나가기 ／ ←→ 로 장 이동",
-      hintTouch: "절을 누르면 표시 ／ ◀ ▶ 로 장 이동",
+      hintTouch: "절을 누르면 표시",
       pos: (i, n, v) => `${i} / ${n}　${v} 절`,
       loading: "읽는 중…",
       nodata: "자료가 없습니다 (python build.py 을 실행하십시오)",
@@ -296,7 +325,7 @@ try{var c=JSON.parse(localStorage.getItem("bible.theme"));if(c!=="light"&&c!=="d
       smallT: "Smaller text", bigT: "Larger text", themeT: "Color scheme", theme: { system: "Follow the device setting", light: "Light", dark: "Dark" },
       uiT: "Interface language",
       hint: "Click a verse to mark it / ↑↓ to read on / ←→ to change chapter",
-      hintTouch: "Tap a verse to mark it / ◀ ▶ to change chapter",
+      hintTouch: "Tap a verse to mark it",
       pos: (i, n, v) => `${i} / ${n}　${v} verses`,
       loading: "Loading…",
       nodata: "No data (run python build.py)",
@@ -681,10 +710,41 @@ try{var c=JSON.parse(localStorage.getItem("bible.theme"));if(c!=="light"&&c!=="d
   });
 
   // ---- 本文の言語の出し入れ ----
+  // ---- 「Aa」の小窓。外を押すか Esc で閉じる ----
+  const viewBtn = $("#view"), viewPop = $("#viewpop");
+  const closeView = () => { viewPop.hidden = true; viewBtn.setAttribute("aria-expanded", "false"); };
+  viewBtn.onclick = (e) => {
+    e.stopPropagation();
+    viewPop.hidden = !viewPop.hidden;
+    viewBtn.setAttribute("aria-expanded", String(!viewPop.hidden));
+  };
+  document.addEventListener("click", (e) => {
+    if (!viewPop.hidden && !viewPop.contains(e.target) && e.target !== viewBtn) closeView();
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !viewPop.hidden) closeView(); });
+
+  // ---- 本文の終わりに「◀ 前の節 / 次の節 ▶」（上の◀▶は隠したので） ----
+  const addSecNav = () => {
+    const main = $("#body");
+    if (!main || main.querySelector(":scope > .secnav") || !main.children.length) return;
+    const t = T(), nav = document.createElement("div");
+    nav.className = "secnav";
+    const mk = (id, label) => {
+      const b = document.createElement("button");
+      b.textContent = label;
+      b.onclick = () => { $("#" + id).click(); window.scrollTo({ top: 0 }); };
+      return b;
+    };
+    nav.append(mk("prev", "◀ " + t.prev), mk("next", t.next + " ▶"));
+    main.appendChild(nav);
+  };
+  new MutationObserver(addSecNav).observe($("#body"), { childList: true });
+
   const langBox = $("#langs");
   LANGS.forEach((L) => {
     const b = document.createElement("button");
-    b.textContent = L.label; b.dataset.lang = L.id;
+    b.textContent = ({ ko: "한", ja: "日", en: "EN" })[L.id] || L.label;
+    b.title = L.label; b.dataset.lang = L.id;
     b.onclick = () => {
       on = on.includes(L.id) ? on.filter((x) => x !== L.id)
                              : LANGS.map((x) => x.id).filter((x) => on.includes(x) || x === L.id);
@@ -715,6 +775,7 @@ try{var c=JSON.parse(localStorage.getItem("bible.theme"));if(c!=="light"&&c!=="d
     $("#theme").textContent = { system: "◐", light: "☀\uFE0E", dark: "☾\uFE0E" }[theme];
     $("#ui").title = t.uiT; $("#ui").setAttribute("aria-label", t.uiT);
     $("#ui").value = ui;
+    $("#view").title = { ja: "文字の大きさ・配色・画面の言語", ko: "글자 크기·색·화면 언어", en: "Text size, theme, interface language" }[ui] || "";
     $("#hint").textContent = touch() ? t.hintTouch : t.hint;
   }
 
