@@ -6,11 +6,11 @@
 <meta name="color-scheme" content="light dark">
 <script>/* 本文のパースを待たずに配色を決めて、白フラッシュを消す。自分で選んだ憶えが無ければ端末の設定に従う */
 try{var c=JSON.parse(localStorage.getItem("heiwakyou.theme"));if(c!=="light"&&c!=="dark")c=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=c;}catch(e){}</script>
-<title>平和経 韓日対訳</title>
+<title>平和経 韓日英 三か国語対訳</title>
 <meta name="description" content="天一国経典『平和経』の韓国語原文と日本語訳を、段落ごとに並べて読める対訳です。">
 <link rel="canonical" href="https://maydra.github.io/mimune-no-uraniwa/taiyaku/heiwakyou/index.html"/>
 <meta property="og:type" content="website">
-<meta property="og:title" content="平和経 韓日対訳">
+<meta property="og:title" content="平和経 韓日英 三か国語対訳">
 <meta property="og:description" content="天一国経典『平和経』の韓国語原文と日本語訳を、段落ごとに並べて読める対訳です。">
 <meta property="og:url" content="https://maydra.github.io/mimune-no-uraniwa/taiyaku/heiwakyou/index.html">
 <meta property="og:locale" content="ja_JP">
@@ -312,12 +312,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const LANGS = [
     { id: "ko", label: "한국어",  tag: "KO" },
     { id: "ja", label: "日本語",  tag: "JA" },
+    { id: "en", label: "English", tag: "EN" },
   ];
 
   // ---- 画面の言葉。本文の言語（LANGS）とは別で、右上のプルダウンで選ぶ ----
   const UI = {
     ja: {
-      title: "平和経 韓日対訳", brand: "天一国経典 対訳",
+      title: "平和経 韓日英 三か国語対訳", brand: "天一国経典 対訳",
       secSel: "節を選ぶ", prev: "前の節", next: "次の節",
       openT: "上のバーを出す", closeT: "上のバーをたたむ",
       langsT: "表示する言語", q: "全体から語句を探す",
@@ -351,6 +352,8 @@ document.addEventListener("DOMContentLoaded", () => {
       wShort: (l) => `${l}は投稿されていない部分があります。抜けている所は「—」と出ます`,
       wAisec: (l) => `${l}版はこの節が投稿されていません。${l}の欄は全文が韓国語からの非公式訳です（「非公式訳」ボタンで消せます）`,
       wMoved: "⇄印の訳文は、韓国語の順に合わせるため、訳書（日本語版）の順番から移動してあります",
+      wNoEn: "この講演の英語版は見つかっていません（英語の欄は空です）",
+      wFullAi: "この講演の英語版は見つかっていません（英語の欄は全部、韓国語からの非公式の AI 訳です）",
       spanTag: () => "",
       // ⚠ の一式は英語で出す（briefBox）。ここに w* の文字列は置かない
       mvTag: "⇄ 順番移動",
@@ -364,7 +367,7 @@ document.addEventListener("DOMContentLoaded", () => {
         + `日本語版が中身を書き換えている所と、日本語版にしか無い文には「※」の注を付けました。`,
     },
     ko: {
-      title: "평화경 한일 대역", brand: "천일국 경전 대역",
+      title: "평화경 한일영 3개국어 대역", brand: "천일국 경전 대역",
       secSel: "절 고르기", prev: "이전 절", next: "다음 절",
       openT: "위 막대 펴기", closeT: "위 막대 접기",
       langsT: "표시할 언어", q: "전체에서 낱말 찾기",
@@ -398,6 +401,8 @@ document.addEventListener("DOMContentLoaded", () => {
       wShort: (l) => `${l}는 올라오지 않은 부분이 있습니다. 빠진 곳은 「—」로 나옵니다`,
       wAisec: (l) => `${l}판에는 이 절이 올라와 있지 않습니다. ${l} 칸은 전문이 한국어에서 옮긴 비공식 번역입니다 (「비공식 번역」 단추로 숨길 수 있습니다)`,
       wMoved: "⇄ 표시가 붙은 번역문은 한국어 순서에 맞추기 위해 번역판(일본어판)의 순서에서 옮긴 것입니다",
+      wNoEn: "이 강연의 영어판은 찾지 못했습니다 (영어 칸은 비어 있습니다)",
+      wFullAi: "이 강연의 영어판은 찾지 못했습니다 (영어 칸은 모두 한국어에서 옮긴 비공식 AI 번역입니다)",
       spanTag: () => "",
       // ⚠ の一式は英語で出す（briefBox）。ここに w* の文字列は置かない
       mvTag: "⇄ 순서 이동",
@@ -411,7 +416,7 @@ document.addEventListener("DOMContentLoaded", () => {
         + `일본어판이 내용을 바꾼 곳과 일본어판에만 있는 문장에는 「※」 주를 달았습니다.`,
     },
     en: {
-      title: "Pyeong Hwa Gyeong — Korean–Japanese Parallel", brand: "Cheon Il Guk Scripture Parallel",
+      title: "Pyeong Hwa Gyeong — Korean–Japanese–English Parallel", brand: "Cheon Il Guk Scripture Parallel",
       secSel: "Choose a section", prev: "Previous section", next: "Next section",
       openT: "Show the toolbar", closeT: "Hide the toolbar",
       langsT: "Languages to show", q: "Search every section",
@@ -445,6 +450,8 @@ document.addEventListener("DOMContentLoaded", () => {
       wShort: (l) => `Part of the ${l} text was never posted. Missing paragraphs show as "—"`,
       wAisec: (l) => `This section was never posted in ${l}. The whole ${l} column is an unofficial translation from the Korean (hide it with the "Unofficial" button)`,
       wMoved: "Translation cells marked ⇄ were moved out of the order of the Japanese edition to follow the Korean",
+      wNoEn: "No English edition of this speech has been found (the English column is empty)",
+      wFullAi: "No English edition of this speech has been found (the whole English column is an unofficial AI translation from Korean)",
       spanTag: () => "",
       wTag: "⚠ shorter than the original",
       wTagT: "Show the Korean sentences that the English leaves out",
@@ -1002,6 +1009,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     (s.aisec || []).forEach((l) => warn.push(t.wAisec(NAME[l])));
     if ([...(s.cells.ja || []), ...(s.cells.en || [])].some((c) => c.mv)) warn.push(t.wMoved);
+    if (!s.langs.includes("en") && LANGS.some((L) => L.id === "en")) warn.push(t.wNoEn);
+    if (s.fullAi) warn.push(t.wFullAi);
     $("#secWarn").innerHTML = warn.map((w) => `<span class="warn">${esc(w)}</span>`).join(" ");
 
     const links = shown
@@ -1098,7 +1107,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     for (let i = h.length - 1; i >= 0; i--) {
       const t = (h[i] || "").trim();
-      if (t && t.length <= 45 && !/[.。?!？！]$/.test(t)) return t;
+      if (t && t.length <= 200 && !/[.。?!？！]$/.test(t)) return t;
     }
     return "";
   }

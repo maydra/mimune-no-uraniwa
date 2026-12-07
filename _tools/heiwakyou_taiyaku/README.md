@@ -31,7 +31,9 @@
 | 2 | 対応表と注。`TASK-align.md` をサブエージェントに渡して作った（1人あたり韓＋日で約5万字、68組。0414 は長いので章で2人に分け、`work/align-parts/` からつないだ） | `work/align/HHNN.json` |
 | 3 | 日本語版で省かれた所の AI 訳。`frags.py list` が `work/trans/todo/` に書き出し、`TASK-translate.md` で訳す | `work/trans/ja/*.json` |
 | 2' | 韓英の対応表と注。`TASK-align-en.md`（英語のある73講演。`work/batches-en.json` の32組） | `work/align-en/HHNN.json`（材料は `work/sections-en/HHNN.txt`） |
-| 4 | `build.py` | `taiyaku/heiwakyou/`（index.html・book.js・data/*.js） |
+| 3' | 英語版で省かれた所の AI 訳。`frags.py list --lang en` → `TASK-translate-en.md`。講演の題は連載に無いので `work/trans/en-titles.json` に韓国語の題からの非公式訳（画面に「(unofficial)」） | `work/trans/en/*.json` |
+| 3'' | 英語版の無い105講演の丸ごと AI 訳。`full_en.py list` → `TASK-translate-en-full.md`（`work/batches-en-full.json` の13組）→ `full_en.py apply`（訳がそろった講演だけ対応表を作り、題を `en-titles.json` に足す）。対応表の `"full_ai": true` で画面に断りが出る | `work/trans/en/full-HHNN.json`・`work/trans/titles-full/HHNN.txt` |
+| 4 | `build.py`。英語の材料のうち本の本文でない部分は画面から除く（`clean_en`: 連載の継ぎ目の見出し「題 - 2」と、0801 に重なって入った E118〜E138。対応表には残す） | `taiyaku/heiwakyou/`（index.html・book.js・data/*.js） |
 
 ```
 python -I -X utf8 _tools/heiwakyou_taiyaku/prepare.py

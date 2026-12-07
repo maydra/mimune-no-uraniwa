@@ -43,7 +43,7 @@ def items(lang='ja'):
     for path in sorted(align_dir(lang).glob('*.json')):
         no = path.stem
         sec = json.loads((SEC / path.name).read_text(encoding='utf-8'))
-        ja = {x['s']: x['t'] for x in sec[lang]}
+        ja = {x['s']: x['t'] for x in sec.get(lang) or []}
         ko = {x['n']: x['t'] for x in sec['ko']}
         groups = json.loads(path.read_text(encoding='utf-8'))['groups']
         # 前後の日本語を引くため、全部の組の ja を一続きに並べる

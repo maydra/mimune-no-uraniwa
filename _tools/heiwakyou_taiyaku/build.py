@@ -104,6 +104,26 @@ def ko_spans(flat, runs):
     return spans
 
 
+# 英語の材料（連載 VfHJ）の、本の本文ではない部分を画面から除く。対応表と sections には残す
+EN_DUP = {'0801': range(118, 139)}   # E118〜E138 は E140〜E160 と同じ文。連載の記事が重なって入った
+SERIAL_HEAD = re.compile(r'\s*[-–—]\s*(\d+)\s*$')   # 連載で節を分けた「3. 題 - 2」の接尾辞
+
+
+def clean_en(sec, al):
+    """連載の継ぎ目の見出しは「- 1」の接尾辞だけ外し、「- 2」以降は落とす。重なった文も落とす"""
+    drop = set(EN_DUP.get(sec['key'], ()))
+    for x in sec['en']:
+        m = SERIAL_HEAD.search(x['t']) if x['kind'] == 'head' else None
+        if m and m.group(1) == '1':
+            x['t'] = x['t'][:m.start()]
+        elif m:
+            drop.add(x['s'])
+    for g in al['groups']:
+        g['en'] = [x for x in g['en'] if isinstance(x, dict) or x not in drop]
+        if 'en_only' in g:
+            g['en_only'] = [x for x in g['en_only'] if x not in drop]
+
+
 def lang_runs(groups, L):
     """訳の言語 L の組を、公式の訳（off）と AI 訳（ai）の続きに分ける。組をまたいではつながない"""
     runs = []
@@ -350,25 +370,25 @@ def patch_viewer(src, with_en=False):
          '        + `Passages left out of the Japanese edition are filled with unofficial translations from the Korean (hide them with the Unofficial button). `\n'
          '        + `Notes marked ※ point out where the Japanese edition changes the content, and sentences found only in the Japanese edition.`,'),
         ('wMoved: "⇄印の英語は、対訳のため翻訳版の掲載順から移動してあります",',
-         'wMoved: "⇄印の訳文は、韓国語の順に合わせるため、訳書（日本語版）の順番から移動してあります",'),
+         'wMoved: "⇄印の訳文は、韓国語の順に合わせるため、訳書（日本語版）の順番から移動してあります",\n      wNoEn: "この講演の英語版は見つかっていません（英語の欄は空です）",\n      wFullAi: "この講演の英語版は見つかっていません（英語の欄は全部、韓国語からの非公式の AI 訳です）",'),
         ('mvTitle: "対訳のため、翻訳版に掲載されていた順番から移動してあります",',
          'mvTitle: "韓国語の順に合わせるため、訳書の順番から移動してあります",\n'
          '      joTag: "日本語版のみの文（点線）", joT: "点線の文は、その欄の訳書（日本語版）にだけあり、韓国語の原文にはありません",\n'
          '      aiSegTag: "色付きの所は非公式訳", aiSegT: "色付きの所は、訳書で省かれていた語句を韓国語から訳した非公式訳です（「非公式訳」ボタンで消せます）",'),
         ('wMoved: "⇄ 표시가 붙은 영어는 대역을 맞추기 위해 번역판의 실린 순서에서 옮긴 것입니다",',
-         'wMoved: "⇄ 표시가 붙은 번역문은 한국어 순서에 맞추기 위해 번역판(일본어판)의 순서에서 옮긴 것입니다",'),
+         'wMoved: "⇄ 표시가 붙은 번역문은 한국어 순서에 맞추기 위해 번역판(일본어판)의 순서에서 옮긴 것입니다",\n      wNoEn: "이 강연의 영어판은 찾지 못했습니다 (영어 칸은 비어 있습니다)",\n      wFullAi: "이 강연의 영어판은 찾지 못했습니다 (영어 칸은 모두 한국어에서 옮긴 비공식 AI 번역입니다)",'),
         ('mvTitle: "대역을 맞추기 위해, 번역판에 실려 있던 순서에서 옮겼습니다",',
          'mvTitle: "한국어 순서에 맞추기 위해 번역판의 순서에서 옮겼습니다",\n'
          '      joTag: "일본어판에만 있는 문장 (점선)", joT: "점선 문장은 그 칸의 번역판(일본어판)에만 있고 한국어 원문에는 없습니다",\n'
          '      aiSegTag: "색 바탕은 비공식 번역", aiSegT: "색 바탕 부분은 번역판에서 생략된 어구를 한국어에서 옮긴 비공식 번역입니다 (「비공식 번역」 버튼으로 숨길 수 있습니다)",'),
         ('wMoved: "English cells marked ⇄ were moved out of the order of the translated post so that they line up",',
-         'wMoved: "Translation cells marked ⇄ were moved out of the order of the Japanese edition to follow the Korean",'),
+         'wMoved: "Translation cells marked ⇄ were moved out of the order of the Japanese edition to follow the Korean",\n      wNoEn: "No English edition of this speech has been found (the English column is empty)",\n      wFullAi: "No English edition of this speech has been found (the whole English column is an unofficial AI translation from Korean)",'),
         ('mvTitle: "Moved out of the order in which it appeared in the translated post, so that it lines up",',
          'mvTitle: "Moved out of the order of the translated edition to follow the Korean",\n'
          '      joTag: "Japanese edition only (dotted)", joT: "Dotted sentences appear only in the translated edition of that column (Japanese), not in the Korean original",\n'
          '      aiSegTag: "Shaded: unofficial translation", aiSegT: "Shaded words were left out of the translated edition and are an unofficial translation from the Korean (hide them with the Unofficial button)",'),
         ('if ((s.cells.en || []).some((c) => c.mv)) warn.push(t.wMoved);',
-         'if ([...(s.cells.ja || []), ...(s.cells.en || [])].some((c) => c.mv)) warn.push(t.wMoved);'),
+         'if ([...(s.cells.ja || []), ...(s.cells.en || [])].some((c) => c.mv)) warn.push(t.wMoved);\n    if (!s.langs.includes("en") && LANGS.some((L) => L.id === "en")) warn.push(t.wNoEn);\n    if (s.fullAi) warn.push(t.wFullAi);'),
         ('spanTag: (n) => `・ ${n}段落ぶん`,', 'spanTag: () => "",'),
         ('spanTag: (n) => `・ ${n}문단 분량`,', 'spanTag: () => "",'),
         ('spanTag: (n) => `· ${n} paragraphs`,', 'spanTag: () => "",'),
@@ -414,6 +434,8 @@ def patch_viewer(src, with_en=False):
          '      box.appendChild(o);\n'
          '    });'),
     ]
+    # 目次の先頭に出す題。この本の header は題だけで本文が紛れないので、長い英語の題も採る
+    reps.append(('if (t && t.length <= 45 && ', 'if (t && t.length <= 200 && '))
     if not with_en:   # 英語の対応表がまだ無いときは、韓・日の2列
         reps.append(('    { id: "en", label: "English", tag: "EN" },\n', ''))
     for a, b in reps:
@@ -450,17 +472,24 @@ def main():
     secs = []
     (OUT / 'data').mkdir(parents=True, exist_ok=True)
     with_en = any((HERE / 'work' / 'align-en').glob('*.json'))
+    en_titles = json.loads((HERE / 'work' / 'trans' / 'en-titles.json').read_text(encoding='utf-8'))
     for f in sorted(SEC.glob('*.json')):
         sec = json.loads(f.read_text(encoding='utf-8'))
         als = {'ja': json.loads((ALIGN / f.name).read_text(encoding='utf-8'))}
         en_path = HERE / 'work' / 'align-en' / f.name
         if with_en and en_path.exists():
             als['en'] = json.loads(en_path.read_text(encoding='utf-8'))
+            sec.setdefault('en', [])   # 英語版の無い講演（丸ごと AI 訳）
+            clean_en(sec, als['en'])
         cells, n = rows_of(sec, als, trans)
         key, h, num = sec['key'], sec['hen'], sec['num']
         hj, hk = f'第{KANJI[h]}篇 {hen[h]["ja"]}', f'제{h}편 {hen[h]["ko"]}'
-        titles = {'ja': sec['title']['ja'], 'ko': sec['title']['ko'], 'en': ''}
-        header = {'ja': [BOOK['ja'], hj, sec['title']['ja']], 'ko': [BOOK['ko'], hk, sec['title']['ko']], 'en': []}
+        # 連載には講演そのものの英語の題が無い（記事ごとの小見出しだけ）ので、韓国語の題からの非公式訳を札付きで出す
+        en_title = en_titles.get(key, '') if 'en' in als else ''
+        titles = {'ja': sec['title']['ja'], 'ko': sec['title']['ko'],
+                  'en': f'{en_title} (unofficial)' if en_title else ''}
+        header = {'ja': [BOOK['ja'], hj, sec['title']['ja']], 'ko': [BOOK['ko'], hk, sec['title']['ko']],
+                  'en': [titles['en']] if titles['en'] else []}
         langs = [L for L in ('en', 'ja', 'ko') if cells.get(L)]
         entry = {'key': key, 'label': f'第{KANJI[h]}篇 {num}',
                  'labels': {'ja': f'第{KANJI[h]}篇 {num}', 'ko': f'제{h}편 {num}', 'en': f'Book {h}-{num}'},
@@ -468,7 +497,8 @@ def main():
                  'titles': titles,
                  'urls': {'ko': CAFE + str(sec['posts'][0]), 'ja': f'../../heiwakyou/{key}.html'},
                  'header': header, 'n': n,
-                 'counts': {L: len(sec.get(L, [])) for L in ('ko', 'ja', 'en')}, 'langs': langs}
+                 'counts': {L: len(sec.get(L, [])) for L in ('ko', 'ja', 'en')}, 'langs': langs,
+                 'fullAi': bool(als.get('en', {}).get('full_ai'))}
         secs.append(entry)
         body = json.dumps({'cells': cells}, ensure_ascii=False, separators=(',', ':'))
         (OUT / 'data' / f'{key}.js').write_text(f'window.HD.put("{key}", {body});\n', encoding='utf-8', newline='\n')
