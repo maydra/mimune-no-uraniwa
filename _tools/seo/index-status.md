@@ -1,4 +1,4 @@
-# Google のインデックス状況（2026-12-13 更新）
+# Google のインデックス状況（2026-12-14 更新）
 
 `_tools/root/search_console.py inspect` が毎日（Actions の index-status）書き直す。手で直さない。
 
@@ -109,15 +109,16 @@
 | 罪と蕩減復帰 | 0 | 10 | URL が Google に認識されていません 10 |
 | 宇宙主管を願う前に自己主管を完成せよ／み旨の道 | 0 | 5 | URL が Google に認識されていません 5 |
 
-## 検索での表示（2026-11-13〜2026-12-10）
+## 検索での表示（2026-11-14〜2026-12-11）
 
-表示されたページ 6、表示 741 回、クリック 222 回
+表示されたページ 7、表示 746 回、クリック 223 回
 
 | ページ | 表示 | クリック |
 |---|---:|---:|
-| /syuku_&_risoutengoku/index.html | 301 | 8 |
-| / | 260 | 202 |
-| /mimunetosekai/index.html | 151 | 11 |
+| /syuku_&_risoutengoku/index.html | 304 | 10 |
+| / | 261 | 203 |
+| /mimunetosekai/index.html | 148 | 9 |
 | /syougairotei_6/index.html | 16 | 0 |
-| /bokkaisyanomiti/0314030526.html | 10 | 1 |
-| /bokkaisyanomiti/0320040895.html | 3 | 0 |
+| /bokkaisyanomiti/0314030526.html | 11 | 1 |
+| /bokkaisyanomiti/0320040895.html | 5 | 0 |
+| /syuku_&_risoutengoku/002.html | 1 | 0 |
