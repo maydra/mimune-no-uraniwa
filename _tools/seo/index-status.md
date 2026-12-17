@@ -1,4 +1,4 @@
-# Google のインデックス状況（2026-12-17 更新）
+# Google のインデックス状況（2026-12-18 更新）
 
 `_tools/root/search_console.py inspect` が毎日（Actions の index-status）書き直す。手で直さない。
 
@@ -32,7 +32,7 @@
 | 本郷／真の愛による交差祝福と国境撤廃 | 0 | 12 | URL が Google に認識されていません 12 |
 | 男性訪韓修練会御言集 | 0 | 9 | URL が Google に認識されていません 9 |
 | 訪韓修練会御言集 | 0 | 9 | URL が Google に認識されていません 9 |
-| 原理用語辞典（日・韓・英） | 0 | 1 | URL が Google に認識されていません 1 |
+| 原理用語辞典（韓日英） | 0 | 1 | URL が Google に認識されていません 1 |
 | 神様王権即位式／み旨の道 | 0 | 35 | URL が Google に認識されていません 35 |
 | 環太平洋摂理 | 0 | 15 | URL が Google に認識されていません 15 |
 | 感謝する信仰 | 0 | 6 | URL が Google に認識されていません 6 |
@@ -109,16 +109,16 @@
 | 罪と蕩減復帰 | 0 | 10 | URL が Google に認識されていません 10 |
 | 宇宙主管を願う前に自己主管を完成せよ／み旨の道 | 0 | 5 | URL が Google に認識されていません 5 |
 
-## 検索での表示（2026-11-17〜2026-12-14）
+## 検索での表示（2026-11-18〜2026-12-15）
 
-表示されたページ 7、表示 802 回、クリック 248 回
+表示されたページ 7、表示 811 回、クリック 251 回
 
 | ページ | 表示 | クリック |
 |---|---:|---:|
-| /syuku_&_risoutengoku/index.html | 321 | 15 |
-| / | 284 | 223 |
-| /mimunetosekai/index.html | 160 | 9 |
+| /syuku_&_risoutengoku/index.html | 326 | 17 |
+| / | 287 | 225 |
+| /mimunetosekai/index.html | 159 | 8 |
 | /syougairotei_6/index.html | 16 | 0 |
 | /bokkaisyanomiti/0314030526.html | 13 | 1 |
-| /bokkaisyanomiti/0320040895.html | 7 | 0 |
-| /syuku_&_risoutengoku/002.html | 1 | 0 |
+| /bokkaisyanomiti/0320040895.html | 8 | 0 |
+| /syuku_&_risoutengoku/002.html | 2 | 0 |
