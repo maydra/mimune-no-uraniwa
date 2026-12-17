@@ -312,3 +312,76 @@
   s.defer = true;
   document.head.appendChild(s);
 })();
+// ホームの「続きから読む」に、対訳で読んでいた所も出す（2026-12-17、ユーザー「三か国語のやつも『続きをよむ』でジャンプできるようにして」）。
+// 本文ページの theme/reader.js と同じ記録 reader.recent（本ごとに1件、新しい順、10件まで）に書く。
+// 札は p + "#" + h で開くので、h はビューアの共有リンクと同じ「節-段落」（段落は1始まり。聖書だけ「書-章-節」）。
+// 開いただけでは書かない。自分でスクロールしたか、節を移ったときだけ
+(() => {
+  const RECENT = "reader.recent";
+  const dir = location.pathname.replace(/[^/]*$/, "");
+  const bible = !!document.getElementById("book");     // 聖書は書と章の2つの選択
+  let key = null, painted = 0, timer = 0;
+
+  // バーのすぐ下にかかっている段落（data-r）
+  function topRow() {
+    const head = document.querySelector("header");
+    const y = Math.max(head ? head.getBoundingClientRect().bottom : 0, 0) + 8;
+    let last = null;
+    for (const el of document.querySelectorAll("#body .cell[data-r]")) {
+      last = el;
+      if (el.getBoundingClientRect().bottom > y) return el.dataset.r;
+    }
+    return last && last.dataset.r;
+  }
+  const opt = (id) => {
+    const s = document.getElementById(id);
+    return s && s.selectedIndex >= 0 ? { s, i: s.selectedIndex, n: s.options.length, t: s.options[s.selectedIndex].text.trim() } : null;
+  };
+
+  function save() {
+    if (!key) return;
+    const r = topRow();
+    if (r === null || r === undefined) return;
+    const rows = document.querySelectorAll("#body .rowno, #body .cell[data-r]");
+    const maxR = rows.length ? Math.max(...Array.from(rows, (el) => +el.dataset.r || 0)) : 0;
+    const frac = maxR > 0 ? Math.min(+r / maxR, 1) : 0;
+    let name = "", pct = 0;
+    if (bible) {
+      const b = opt("book"), c = opt("chap");
+      if (!b) return;
+      name = b.t + (c ? " " + c.t : "");
+      pct = (b.i + (c ? (c.i + frac) / c.n : frac)) / b.n;
+    } else {
+      const s = opt("sec");
+      if (!s) return;
+      name = s.t;
+      pct = (s.i + frac) / s.n;
+    }
+    const it = {
+      p: location.pathname, d: dir, b: document.title, n: name, s: "",
+      h: key + "-" + (bible ? +r : +r + 1),
+      pct: Math.min(100, Math.round(pct * 100)), t: Date.now(),
+    };
+    try {
+      let list = JSON.parse(localStorage.getItem(RECENT) || "[]");
+      if (!Array.isArray(list)) list = [];
+      list = list.filter((x) => x && x.d !== dir);
+      list.unshift(it);
+      localStorage.setItem(RECENT, JSON.stringify(list.slice(0, 10)));
+    } catch {}
+  }
+  const later = (ms) => { clearTimeout(timer); timer = setTimeout(save, ms); };
+
+  window.addEventListener("taiyaku:paint", (e) => {
+    const k = e.detail && e.detail.key;
+    const moved = painted && k !== key;
+    key = k; painted++;
+    if (moved) later(800);          // 節を移った（描き終えて位置が落ち着いてから）
+  });
+  let armed = false;                // 開いた直後のビューア自身のスクロール（前の位置・#の段落へ）は数えない
+  ["wheel", "touchstart", "keydown", "mousedown"].forEach((ev) =>
+    window.addEventListener(ev, () => { armed = true; }, { passive: true }));
+  window.addEventListener("scroll", () => { if (armed) later(500); }, { passive: true });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && armed) save(); });
+  window.addEventListener("pagehide", () => { if (armed) save(); });
+})();

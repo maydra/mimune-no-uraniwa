@@ -342,17 +342,17 @@ def notes_of(L, runs, lcells, kocells):
 def patch_viewer(src, with_en=False):
     """祝福家庭と理想天国のビューアを、この本向けに書き換える。どの差し替えも当たらなければ止まる"""
     s = src
-    T_JA, T_KO, T_EN = (('韓日英 三か国語対訳', '한일영 3개국어 대역', 'Korean–Japanese–English Parallel') if with_en
+    T_JA, T_KO, T_EN = (('韓日英対訳', '한일영 대역', 'Korean–Japanese–English Parallel') if with_en
                         else ('韓日対訳', '한일 대역', 'Korean–Japanese Parallel'))
     reps = [
-        ('<title>祝福家庭と理想天国 三か国語対訳</title>', f'<title>平和経 {T_JA}</title>'),
-        ('<meta property="og:title" content="祝福家庭と理想天国 三か国語対訳">',
+        ('<title>祝福家庭と理想天国 韓日英対訳</title>', f'<title>平和経 {T_JA}</title>'),
+        ('<meta property="og:title" content="祝福家庭と理想天国 韓日英対訳">',
          f'<meta property="og:title" content="平和経 {T_JA}">'),
-        ('title: "祝福家庭と理想天国 三か国語対訳", brand: "訓読 対訳",',
+        ('title: "祝福家庭と理想天国 韓日英対訳", brand: "訓読 対訳",',
          f'title: "平和経 {T_JA}", brand: "天一国経典 対訳",'),
-        ('title: "축복가정과 이상천국 3개국어 대역", brand: "훈독 대역",',
+        ('title: "축복가정과 이상천국 한일영 대역", brand: "훈독 대역",',
          f'title: "평화경 {T_KO}", brand: "천일국 경전 대역",'),
-        ('title: "Blessing and Ideal Family — Three-Language Parallel", brand: "Hoondok Parallel",',
+        ('title: "Blessing and Ideal Family — Korean–Japanese–English Parallel", brand: "Hoondok Parallel",',
          f'title: "Pyeong Hwa Gyeong — {T_EN}", brand: "Cheon Il Guk Scripture Parallel",'),
         ('foot: (links) => `出典: Daum カフェ「천일국 경전방」の各記事（${links}）。`\n'
          '        + `段落の対応づけは文字数から機械的に推定したものです。ずれていたら元記事で確かめてください。`,',

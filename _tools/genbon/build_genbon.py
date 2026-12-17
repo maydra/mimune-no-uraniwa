@@ -1,4 +1,4 @@
-"""原理原本 日韓対訳を作る: _tools/genbon/units.json → taiyaku/genri_genbon/
+"""原理原本 韓日対訳を作る: _tools/genbon/units.json → taiyaku/genri_genbon/
 
     python -I -X utf8 _tools/genbon/build_genbon.py
 
@@ -164,30 +164,30 @@ COPY_JS = r'''  document.addEventListener("copy", (e) => {
 def patch_viewer(src):
     """原理講論の対訳のビューアを、原理原本の日韓2言語用に書き換える。当たらない所があれば止める"""
     reps = [
-        ('<title>原理講論 三か国語対訳</title>', '<title>原理原本 日韓対訳</title>'),
+        ('<title>原理講論 韓日英対訳</title>', '<title>原理原本 韓日対訳</title>'),
         ('content="韓国語・日本語・英語を段落ごとに並べて読める対訳です。"',
          'content="『原理原本』の韓国語の原文と日本語訳（非公式訳）を段落ごとに並べて読める対訳です。"'),
-        ('content="原理講論 三か国語対訳"', 'content="原理原本 日韓対訳"'),
+        ('content="原理講論 韓日英対訳"', 'content="原理原本 韓日対訳"'),
         ('taiyaku/genri_kouron/index.html"', 'taiyaku/genri_genbon/index.html"'),
         ('localStorage.getItem("dp.theme")', 'localStorage.getItem("wb.theme")'),
         ('localStorage.getItem("dp." + k)', 'localStorage.getItem("wb." + k)'),
         ('localStorage.setItem("dp." + k', 'localStorage.setItem("wb." + k'),
         ('    { id: "en", label: "English", tag: "EN" },\n', ''),
         ('store.get("langs", ["ko", "ja", "en"])', 'store.get("langs", ["ko", "ja"])'),
-        ('title: "原理講論 三か国語対訳", brand: "原理講論 対訳"', 'title: "原理原本 日韓対訳", brand: "原理原本 対訳",\n'
+        ('title: "原理講論 韓日英対訳", brand: "原理講論 対訳"', 'title: "原理原本 韓日対訳", brand: "原理原本 対訳",\n'
          '      noticeSum: "お断り　日本語訳は非公式訳です", noticeX: "このお断りを消す",\n'
          '      notice: "『原理原本』の原文は韓国語だけで、公式の日本語訳はないと管理者は認識しています。'
          'このページの日本語訳は、あくまで非公式訳です。原文の意味を正しく受け取りたい方は、韓国語を学んで原文で読むことをおすすめします。"'),
         ('rows: "横3列", cols: "縦3列", layoutT: "縦3列（横並び） / 横3列（縦積み）"',
          'rows: "横2列", cols: "縦2列", layoutT: "縦2列（横並び） / 横2列（縦積み）"'),
-        ('title: "원리강론 3개국어 대역", brand: "원리강론 대역"', 'title: "원리원본 한일 대역", brand: "원리원본 대역",\n'
+        ('title: "원리강론 한일영 대역", brand: "원리강론 대역"', 'title: "원리원본 한일 대역", brand: "원리원본 대역",\n'
          '      noticeSum: "안내　일본어 번역은 비공식 번역입니다", noticeX: "이 안내 닫기",\n'
          '      notice: "『원리원본』은 원문이 한국어뿐이며, 공식 일본어 번역은 없는 것으로 관리자는 알고 있습니다. '
          '이 페이지의 일본어 번역은 어디까지나 비공식 번역입니다. 원문의 뜻을 바르게 이해하시려면 한국어 원문으로 읽으시기를 권합니다."'),
         ('rows: "가로 3줄", cols: "세로 3단", layoutT: "세로 3단(나란히) / 가로 3줄(쌓기)"',
          'rows: "가로 2줄", cols: "세로 2단", layoutT: "세로 2단(나란히) / 가로 2줄(쌓기)"'),
-        ('title: "Divine Principle — Three-Language Parallel", brand: "Divine Principle"',
-         'title: "Wolli Wonbon — Korean-Japanese Parallel", brand: "Wolli Wonbon",\n'
+        ('title: "Divine Principle — Korean–Japanese–English Parallel", brand: "Divine Principle"',
+         'title: "Wolli Wonbon — Korean–Japanese Parallel", brand: "Wolli Wonbon",\n'
          '      noticeSum: "Note: the Japanese is an unofficial translation", noticeX: "Dismiss this note",\n'
          '      notice: "The Wolli Wonbon exists only in the Korean original; as far as the site administrator knows, there is no official Japanese translation. '
          'The Japanese on this page is only an unofficial translation. To understand what the original means, we recommend learning Korean and reading it in Korean."'),
@@ -286,7 +286,7 @@ def main():
     # 画面の言葉が韓国語・英語のときに配るリンクの入口（LINE などのプレビューは JS を動かさず head だけ読む）
     for lang, title, desc, loc in (
             ("ko", "원리원본 한일 대역", "『원리원본』의 한국어 원문과 일본어 번역(비공식 번역)을 문단별로 나란히 읽는 대역입니다.", "ko_KR"),
-            ("en", "Wolli Wonbon — Korean-Japanese Parallel",
+            ("en", "Wolli Wonbon — Korean–Japanese Parallel",
              "The Korean text of the Wolli Wonbon side by side with an unofficial Japanese translation, paragraph by paragraph.", "en_US")):
         (OUT / f"{lang}.html").write_text(ENTRY.format(lang=lang, title=title, desc=desc, loc=loc, site=SITE),
                                           encoding="utf-8", newline="\n")

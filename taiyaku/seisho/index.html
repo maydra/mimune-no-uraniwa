@@ -6,11 +6,11 @@
 <meta name="color-scheme" content="light dark">
 <script>/* 本文のパースを待たずに配色を決めて、白フラッシュを消す。自分で選んだ憶えが無ければ端末の設定に従う */
 try{var c=JSON.parse(localStorage.getItem("bible.theme"));if(c!=="light"&&c!=="dark")c=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=c;}catch(e){}</script>
-<title>聖書 三か国語対訳</title>
+<title>聖書 韓日英対訳</title>
 <meta name="description" content="韓国語・日本語・英語を節ごとに並べて読める対訳です。">
 <link rel="canonical" href="https://maydra.github.io/mimune-no-uraniwa/taiyaku/seisho/index.html"/>
 <meta property="og:type" content="website">
-<meta property="og:title" content="聖書 三か国語対訳">
+<meta property="og:title" content="聖書 韓日英対訳">
 <meta property="og:description" content="韓国語・日本語・英語を節ごとに並べて読める対訳です。">
 <meta property="og:url" content="https://maydra.github.io/mimune-no-uraniwa/taiyaku/seisho/index.html">
 <meta property="og:locale" content="ja_JP">
@@ -233,7 +233,7 @@ try{var c=JSON.parse(localStorage.getItem("bible.theme"));if(c!=="light"&&c!=="d
 
 <footer id="foot"></footer>
 
-<script src="../marks.js?v=202611251"></script>
+<script src="../marks.js?v=202612171"></script>
 <script src="books.js?v=202610282236"></script>
 <script>
 (() => {
@@ -246,7 +246,7 @@ try{var c=JSON.parse(localStorage.getItem("bible.theme"));if(c!=="light"&&c!=="d
   // ---- 画面の言葉。本文の言語（LANGS）とは別で、右上のプルダウンで選ぶ ----
   const UI = {
     ja: {
-      title: "聖書 三か国語対訳", brand: "聖書 対訳",
+      title: "聖書 韓日英対訳", brand: "聖書 対訳",
       bookSel: "書を選ぶ", chapSel: "章を選ぶ", prev: "前の章", next: "次の章",
       openT: "上のバーを出す", closeT: "上のバーをたたむ",
       langsT: "表示する言語", q: "この書から語句を探す",
@@ -281,7 +281,7 @@ try{var c=JSON.parse(localStorage.getItem("bible.theme"));if(c!=="light"&&c!=="d
         + `節は章と節の番号でそのまま並べています（推定ではありません）。`,
     },
     ko: {
-      title: "성경 3개국어 대역", brand: "성경 대역",
+      title: "성경 한일영 대역", brand: "성경 대역",
       bookSel: "책 고르기", chapSel: "장 고르기", prev: "이전 장", next: "다음 장",
       openT: "위 막대 펴기", closeT: "위 막대 접기",
       langsT: "표시할 언어", q: "이 책에서 낱말 찾기",
@@ -316,7 +316,7 @@ try{var c=JSON.parse(localStorage.getItem("bible.theme"));if(c!=="light"&&c!=="d
         + `절은 장·절 번호로 그대로 짝지었습니다 (추정이 아닙니다).`,
     },
     en: {
-      title: "The Bible — Three-Language Parallel", brand: "Bible Parallel",
+      title: "The Bible — Korean–Japanese–English Parallel", brand: "Bible Parallel",
       bookSel: "Choose a book", chapSel: "Choose a chapter",
       prev: "Previous chapter", next: "Next chapter",
       openT: "Show the toolbar", closeT: "Hide the toolbar",

@@ -6,11 +6,11 @@
 <meta name="color-scheme" content="light dark">
 <script>/* 本文のパースを待たずに配色を決めて、白フラッシュを消す。自分で選んだ憶えが無ければ端末の設定に従う */
 try{var c=JSON.parse(localStorage.getItem("heiwa.theme"));if(c!=="light"&&c!=="dark")c=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=c;}catch(e){}</script>
-<title>平和を愛する世界人として 韓日英 三か国語対訳</title>
+<title>平和を愛する世界人として 韓日英対訳</title>
 <meta name="description" content="文鮮明先生の自叙伝『平和を愛する世界人として』の韓国語原文と日本語訳を、段落ごとに並べて読める対訳です。">
 <link rel="canonical" href="https://maydra.github.io/mimune-no-uraniwa/taiyaku/heiwa_sekaijin/index.html"/>
 <meta property="og:type" content="website">
-<meta property="og:title" content="平和を愛する世界人として 韓日英 三か国語対訳">
+<meta property="og:title" content="平和を愛する世界人として 韓日英対訳">
 <meta property="og:description" content="文鮮明先生の自叙伝『平和を愛する世界人として』の韓国語原文と日本語訳を、段落ごとに並べて読める対訳です。">
 <meta property="og:url" content="https://maydra.github.io/mimune-no-uraniwa/taiyaku/heiwa_sekaijin/index.html">
 <meta property="og:locale" content="ja_JP">
@@ -332,7 +332,7 @@ try{var c=JSON.parse(localStorage.getItem("heiwa.theme"));if(c!=="light"&&c!=="d
 
 <footer id="foot"></footer>
 
-<script src="../marks.js?v=202611251"></script>
+<script src="../marks.js?v=202612171"></script>
 <script src="book.js?v=202610282236" defer></script>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
@@ -345,7 +345,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // ---- 画面の言葉。本文の言語（LANGS）とは別で、右上のプルダウンで選ぶ ----
   const UI = {
     ja: {
-      title: "平和を愛する世界人として 韓日英 三か国語対訳", brand: "自叙伝 対訳",
+      title: "平和を愛する世界人として 韓日英対訳", brand: "自叙伝 対訳",
       secSel: "節を選ぶ", prev: "前の節", next: "次の節",
       openT: "上のバーを出す", closeT: "上のバーをたたむ",
       langsT: "表示する言語", q: "全体から語句を探す",
@@ -392,7 +392,7 @@ document.addEventListener("DOMContentLoaded", () => {
         + `訳書が中身を書き換えている所と、訳書にしか無い文には「※」の注を付けました。`,
     },
     ko: {
-      title: "평화를 사랑하는 세계인으로 한일영 3개국어 대역", brand: "자서전 대역",
+      title: "평화를 사랑하는 세계인으로 한일영 대역", brand: "자서전 대역",
       secSel: "절 고르기", prev: "이전 절", next: "다음 절",
       openT: "위 막대 펴기", closeT: "위 막대 접기",
       langsT: "표시할 언어", q: "전체에서 낱말 찾기",

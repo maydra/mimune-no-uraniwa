@@ -6,11 +6,11 @@
 <meta name="color-scheme" content="light dark">
 <script>/* 本文のパースを待たずに配色を決めて、白フラッシュを消す。自分で選んだ憶えが無ければ端末の設定に従う */
 try{var c=JSON.parse(localStorage.getItem("wb.theme"));if(c!=="light"&&c!=="dark")c=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=c;}catch(e){}</script>
-<title>原理原本 日韓対訳</title>
+<title>原理原本 韓日対訳</title>
 <meta name="description" content="『原理原本』の韓国語の原文と日本語訳（非公式訳）を段落ごとに並べて読める対訳です。">
 <link rel="canonical" href="https://maydra.github.io/mimune-no-uraniwa/taiyaku/genri_genbon/index.html"/>
 <meta property="og:type" content="website">
-<meta property="og:title" content="原理原本 日韓対訳">
+<meta property="og:title" content="原理原本 韓日対訳">
 <meta property="og:description" content="『原理原本』の韓国語の原文と日本語訳（非公式訳）を段落ごとに並べて読める対訳です。">
 <meta property="og:url" content="https://maydra.github.io/mimune-no-uraniwa/taiyaku/genri_genbon/index.html">
 <meta property="og:locale" content="ja_JP">
@@ -321,7 +321,7 @@ try{var c=JSON.parse(localStorage.getItem("wb.theme"));if(c!=="light"&&c!=="dark
 
 <footer id="foot"></footer>
 
-<script src="../marks.js?v=202611251"></script>
+<script src="../marks.js?v=202612171"></script>
 <script src="book.js?v=202610282236" defer></script>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
@@ -333,7 +333,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // ---- 画面の言葉。本文の言語（LANGS）とは別で、右上のプルダウンで選ぶ ----
   const UI = {
     ja: {
-      title: "原理原本 日韓対訳", brand: "原理原本 対訳",
+      title: "原理原本 韓日対訳", brand: "原理原本 対訳",
       noticeSum: "お断り　日本語訳は非公式訳です", noticeX: "このお断りを消す",
       notice: "『原理原本』の原文は韓国語だけで、公式の日本語訳はないと管理者は認識しています。このページの日本語訳は、あくまで非公式訳です。原文の意味を正しく受け取りたい方は、韓国語を学んで原文で読むことをおすすめします。",
       secSel: "節を選ぶ", prev: "前の節", next: "次の節",
@@ -415,7 +415,7 @@ document.addEventListener("DOMContentLoaded", () => {
       foot: (links) => `원문: Daum 카페 「천일국 경전방」의 <a href="https://cafe.daum.net/ckatkfkdrhdqn/WD3Y" target="_blank" rel="noopener">원리원본 게시판</a>(1〜447쪽)과 <a href="https://cafe.daum.net/ckatkfkdrhdqn/W8MH/29" target="_blank" rel="noopener">권별 게시판</a>(448쪽부터) (원고 필사. 〔숫자〕는 원고의 쪽). 일본어 번역: 비공식 번역입니다. 한국어 원문에서 옮기고, 447쪽까지는 게시판의 김현주 님 번역을 참고했습니다. `,
     },
     en: {
-      title: "Wolli Wonbon — Korean-Japanese Parallel", brand: "Wolli Wonbon",
+      title: "Wolli Wonbon — Korean–Japanese Parallel", brand: "Wolli Wonbon",
       noticeSum: "Note: the Japanese is an unofficial translation", noticeX: "Dismiss this note",
       notice: "The Wolli Wonbon exists only in the Korean original; as far as the site administrator knows, there is no official Japanese translation. The Japanese on this page is only an unofficial translation. To understand what the original means, we recommend learning Korean and reading it in Korean.",
       secSel: "Choose a section", prev: "Previous section", next: "Next section",

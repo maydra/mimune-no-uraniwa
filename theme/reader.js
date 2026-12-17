@@ -1510,7 +1510,8 @@
         wrap.className = 'reader-card';
         var a = document.createElement('a');
         a.className = 'reader-continue';
-        a.href = it.p + '#resume';
+        // 対訳のビューア（taiyaku/marks.js）は h に「節-段落」を持つ。その形で開くと段落まで飛ぶ
+        a.href = it.p + '#' + (it.h || 'resume');
         a.innerHTML = (label ? '<span class="k">' + label + '</span>' : '')
             + (it.b ? '<b>' + esc(it.b) + '</b>' : '')
             + '<em>' + esc(it.n) + (it.s ? ' ／ ' + esc(it.s) : '') + '</em>'

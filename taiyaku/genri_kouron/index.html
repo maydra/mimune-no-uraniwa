@@ -6,11 +6,11 @@
 <meta name="color-scheme" content="light dark">
 <script>/* 本文のパースを待たずに配色を決めて、白フラッシュを消す。自分で選んだ憶えが無ければ端末の設定に従う */
 try{var c=JSON.parse(localStorage.getItem("dp.theme"));if(c!=="light"&&c!=="dark")c=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=c;}catch(e){}</script>
-<title>原理講論 三か国語対訳</title>
+<title>原理講論 韓日英対訳</title>
 <meta name="description" content="韓国語・日本語・英語を段落ごとに並べて読める対訳です。">
 <link rel="canonical" href="https://maydra.github.io/mimune-no-uraniwa/taiyaku/genri_kouron/index.html"/>
 <meta property="og:type" content="website">
-<meta property="og:title" content="原理講論 三か国語対訳">
+<meta property="og:title" content="原理講論 韓日英対訳">
 <meta property="og:description" content="韓国語・日本語・英語を段落ごとに並べて読める対訳です。">
 <meta property="og:url" content="https://maydra.github.io/mimune-no-uraniwa/taiyaku/genri_kouron/index.html">
 <meta property="og:locale" content="ja_JP">
@@ -306,7 +306,7 @@ try{var c=JSON.parse(localStorage.getItem("dp.theme"));if(c!=="light"&&c!=="dark
 
 <footer id="foot"></footer>
 
-<script src="../marks.js?v=202611251"></script>
+<script src="../marks.js?v=202612171"></script>
 <script src="book.js?v=202610282236" defer></script>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
@@ -319,7 +319,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // ---- 画面の言葉。本文の言語（LANGS）とは別で、右上のプルダウンで選ぶ ----
   const UI = {
     ja: {
-      title: "原理講論 三か国語対訳", brand: "原理講論 対訳",
+      title: "原理講論 韓日英対訳", brand: "原理講論 対訳",
       secSel: "節を選ぶ", prev: "前の節", next: "次の節",
       openT: "上のバーを出す", closeT: "上のバーをたたむ",
       langsT: "表示する言語", q: "全体から語句を探す",
@@ -359,7 +359,7 @@ document.addEventListener("DOMContentLoaded", () => {
         + `段落は principle.study が言語をまたいで振っている段落の番号でそのまま結んでいます（推定ではありません）。`,
     },
     ko: {
-      title: "원리강론 3개국어 대역", brand: "원리강론 대역",
+      title: "원리강론 한일영 대역", brand: "원리강론 대역",
       secSel: "절 고르기", prev: "이전 절", next: "다음 절",
       openT: "위 막대 펴기", closeT: "위 막대 접기",
       langsT: "표시할 언어", q: "전체에서 낱말 찾기",
@@ -399,7 +399,7 @@ document.addEventListener("DOMContentLoaded", () => {
         + `문단은 principle.study 가 언어를 가로질러 붙여 놓은 문단 번호로 그대로 짝지었습니다 (추정이 아닙니다).`,
     },
     en: {
-      title: "Divine Principle — Three-Language Parallel", brand: "Divine Principle",
+      title: "Divine Principle — Korean–Japanese–English Parallel", brand: "Divine Principle",
       secSel: "Choose a section", prev: "Previous section", next: "Next section",
       openT: "Show the toolbar", closeT: "Hide the toolbar",
       langsT: "Languages to show", q: "Search every section",
