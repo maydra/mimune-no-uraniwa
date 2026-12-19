@@ -15,8 +15,10 @@ download/<book>.html は CSS も中に入った1ページ。目次・ルビ・�
     python _tools/root/build_downloads.py dp kitou   # 指定した本だけ
     python _tools/root/build_downloads.py            # 全部
 """
+import base64
 import hashlib
 import json
+import mimetypes
 import os
 import pathlib
 import re
@@ -72,6 +74,9 @@ h1,h2,h3,h4 { line-height:1.5; }
 rt { font-size:.5em; }
 blockquote { margin:0; }
 img { max-width:100%; height:auto; }
+figure { margin:1.2em 0; text-align:center; }
+figcaption { font-size:.85em; opacity:.75; }
+@media (prefers-color-scheme: dark) { .book-fig img, .fig img { filter:invert(1) contrast(1.15); mix-blend-mode:screen; } }
 .tools { position:fixed; right:.7rem; bottom:.7rem; display:flex; gap:.4rem; }
 .tools button, .tools a { font:inherit; font-size:.9rem; min-width:2.6rem; padding:.4rem .6rem;
   border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--fg);
@@ -121,6 +126,22 @@ def local_target(href, page, book_dir):
 
 def absolute(href, page, book_dir):
     return urljoin(SITE + quote(f'{rel(book_dir)}/{page.name}'), href)
+
+
+def embed_images(body, page):
+    """図をファイルの中に埋め込む。相対パスのままだと、保存した1ファイルでは図が出ない"""
+    for img in body.find_all('img', src=True):
+        src = img['src']
+        if src.startswith(('data:', 'http:', 'https:', '//')):
+            continue
+        path = unquote(src.split('?')[0].split('#')[0])
+        prefix = urlparse(SITE).path
+        f = ROOT / path[len(prefix):] if path.startswith(prefix) else page.parent / path
+        if not f.is_file():
+            print(f'  図が無い: {rel(page)} → {src}')
+            continue
+        mime = mimetypes.guess_type(f.name)[0] or 'image/png'
+        img['src'] = f'data:{mime};base64,' + base64.b64encode(f.read_bytes()).decode('ascii')
 
 
 def moved(page):
@@ -321,6 +342,7 @@ def build(book_dir, out, title):
                 a['href'] = absolute(a['href'], page, book_dir)
                 a['target'] = '_blank'
 
+        embed_images(body, page)
         inner = ''.join(str(x) for x in body.contents)
         ptitle = escape(ptitle)
         chapters.append(

@@ -274,3 +274,14 @@
 .typo-box summary::-webkit-details-marker { display: none; }
 .typo-box summary::before { content: '▶'; display: inline-block; margin-right: 0.5rem; transition: transform 0.2s; font-size: 0.8em; }
 .typo-box[open] summary::before { transform: rotate(90deg); }
+
+/* 図は白黒の jpg。暗い配色では白黒を反転させ、黒くなった地を溶かして線と字だけを見せる（2026-12-19） */
+body.dark-mode .fig {
+    background: #1f1d36;
+    border-radius: 10px;
+}
+body.dark-mode .fig img {
+    background: none;
+    filter: invert(1) contrast(1.15);
+    mix-blend-mode: screen;
+}

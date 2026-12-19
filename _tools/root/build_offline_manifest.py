@@ -17,6 +17,8 @@ OUT = ROOT / 'data' / 'offline-manifest.json'
 SKIP_DIRS = {'_tools', 'data', 'theme', 'icons', 'music', '.git', 'Index', 'library',
              'download'}  # download/ は build_downloads.py が書き出す1ファイル版
 
+IMAGES = {'.gif', '.jpg', '.jpeg', '.png', '.webp', '.svg'}
+
 books = {}
 for d in sorted(ROOT.iterdir()):
     if not d.is_dir() or d.name in SKIP_DIRS:
@@ -34,6 +36,8 @@ for d in sorted(ROOT.iterdir()):
     extra += sorted((d / 'fonts').glob('*.woff2'))
     # 韓国語版と書き方が違う語の印（dp/ko-note.js、2026-12-05）
     extra.append(d / 'ko-note.js')
+    # 本文の図（統一思想要綱の img/*.jpg、訪韓修練会御言集の *.gif、2026-12-19）
+    extra += sorted(f for f in d.rglob('*') if f.suffix.lower() in IMAGES)
     files += [str(f.relative_to(ROOT)).replace('\\', '/') for f in extra if f.exists()]
     if files:
         books[d.name] = files
