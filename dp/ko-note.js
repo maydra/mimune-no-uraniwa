@@ -1,14 +1,15 @@
 /* 韓国語版と書き方が違う語に点線の下線を引き、タップ・クリックで小さな説明を出す。
-   印は _tools/dp/mark_seishin.py が付ける: <span class="ko-note" data-ko="聖神">聖霊</span> */
+   印は _tools/dp/mark_seishin.py が付ける: <span class="ko-note" data-ko="聖神">聖霊</span>
+   data-note を付けると、その文をそのまま出す（ほかの本の注に使う）: <span class="ko-note" data-note="説明">…</span> */
 (function () {
   var css = document.createElement('style');
   css.textContent =
     '.ko-note{text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:.22em;' +
     'text-decoration-color:#c0392b;cursor:help;-webkit-tap-highlight-color:transparent}' +
     'body.dark-mode .ko-note{text-decoration-color:#ff8a7a}' +
-    '.ko-note-tip{position:absolute;z-index:9999;max-width:min(18em,90vw);padding:.45em .75em;border-radius:8px;' +
-    'font-size:.85rem;line-height:1.5;background:#333;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25);pointer-events:none}' +
-    'body.dark-mode .ko-note-tip{background:#f2f2f2;color:#222}';
+    'body .ko-note-tip.ko-note-tip{position:absolute;z-index:9999;max-width:min(18em,90vw);padding:.45em .75em;border-radius:8px;' +
+    'font-size:.85rem;line-height:1.5;background:#333;color:#fff!important;box-shadow:0 2px 10px rgba(0,0,0,.25);pointer-events:none}' +
+    'body.dark-mode .ko-note-tip.ko-note-tip{background:#f2f2f2;color:#222!important}';
   document.head.appendChild(css);
 
   var tip = null, owner = null;
@@ -16,13 +17,16 @@
     if (tip) tip.remove();
     tip = owner = null;
   }
+  function text(el) {
+    return el.getAttribute('data-note') || 'ハングルでは「' + el.getAttribute('data-ko') + '（성신）」と書かれている';
+  }
   function show(el) {
     hide();
     owner = el;
     tip = document.createElement('div');
     tip.className = 'ko-note-tip';
     tip.setAttribute('role', 'tooltip');
-    tip.textContent = 'ハングルでは「' + el.getAttribute('data-ko') + '（성신）」と書かれている';
+    tip.textContent = text(el);
     document.body.appendChild(tip);
     var r = el.getBoundingClientRect();
     var w = tip.offsetWidth;
@@ -52,7 +56,7 @@
     document.querySelectorAll('.ko-note').forEach(function (el) {
       el.tabIndex = 0;
       el.setAttribute('role', 'button');
-      el.setAttribute('aria-label', el.textContent + '（ハングルでは「' + el.getAttribute('data-ko') + '」）');
+      el.setAttribute('aria-label', el.textContent + '（' + text(el) + '）');
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
