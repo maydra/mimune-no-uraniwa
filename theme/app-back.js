@@ -17,6 +17,13 @@
     if (window.__appBackReady) return;
     window.__appBackReady = true;
 
+    // 「オフラインで表示中」の帯（offline-status.js）。アプリでないときも、全部のページに要るのでここから読む
+    try {
+        var self = document.currentScript, st = document.createElement('script');
+        st.src = new URL('offline-status.js', self.src).href;
+        document.head.appendChild(st);
+    } catch (e) { }
+
     var app = false;
     try { app = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; } catch (e) { }
     if (!app) return;

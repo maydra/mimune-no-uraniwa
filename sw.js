@@ -15,6 +15,9 @@ const VERSION = 'v5';
 const PAGES = 'mimune-pages-' + VERSION;   // HTML（見たページ＋保存した本）
 const ASSETS = 'mimune-assets-' + VERSION; // CSS/JS/画像
 const OFFLINE_URL = 'offline.html';
+// 最後に開いたページがサイトに届かず、保存分から出したか（offline-status.js の帯が聞きに来る）。
+// VERSION は上げないこと。上げると、読者が保存した本が全部消える
+let servedOffline = false;
 
 self.addEventListener('install', (event) => {
     event.waitUntil((async () => {
@@ -49,12 +52,14 @@ self.addEventListener('fetch', (event) => {
         event.respondWith((async () => {
             try {
                 const res = await fetch(req);
+                servedOffline = false;
                 if (res.ok) {
                     const copy = res.clone();
                     caches.open(PAGES).then((c) => c.put(req, copy)).catch(() => { });
                 }
                 return res;
             } catch (err) {
+                servedOffline = true;
                 const hit = await caches.match(req, { ignoreSearch: true });
                 return hit || await caches.match(OFFLINE_URL);
             }
@@ -102,7 +107,9 @@ self.addEventListener('message', (event) => {
     const msg = event.data || {};
     const reply = (m) => { if (event.source) event.source.postMessage(m); };
 
-    if (msg.type === 'CACHE_BOOK') {
+    if (msg.type === 'NET_STATE?') {
+        reply({ type: 'NET_STATE', offline: servedOffline });
+    } else if (msg.type === 'CACHE_BOOK') {
         event.waitUntil((async () => {
             const cache = await caches.open(PAGES);
             const urls = msg.urls || [];

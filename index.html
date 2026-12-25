@@ -63,7 +63,7 @@
   "logo": "https://maydra.github.io/mimune-no-uraniwa/favicon.png"
 }
 </script>
-    <link rel="stylesheet" href="theme/home.css?v=202611292330">
+    <link rel="stylesheet" href="theme/home.css?v=202612251">
     <link rel="stylesheet" href="theme/style.css?v=202610282236">
 </head>
 
@@ -78,6 +78,7 @@
                 <div class="updates-panel" id="updates-panel" hidden>
                     <div class="updates-title">更新情報</div>
                     <ul class="updates-list">
+                        <li><time datetime="2026-12-25">2026.12.25</time><a href="#pwa-card">「オフラインで読む」</a>で、どの本が保存済みかを見られるようにしました。全部の本をまとめて保存することもできます。電波のないときは、ページの上に「オフラインで表示中」と出ます。</li>
                         <li><time datetime="2026-12-20">2026.12.20</time><a href="souzokutekimesiya/0903030068.html">『宗族的メシヤ』「真の父母の使命」</a>に、抜けていた図1〜4を描いて入れました。</li>
                         <li><time datetime="2026-12-20">2026.12.20</time><a href="heiwa_miti/chapter_4.html">『平和への道』「共産主義を越えて」</a>に、省略されていたマルクスの思想の変遷の図を描いて入れました。</li>
                         <li><time datetime="2026-12-20">2026.12.20</time><a href="sensyuu55/003.html">御言選集55「復帰の道」</a>に、抜けていた黒板の図を描いて入れました。</li>
@@ -368,11 +369,20 @@
 </ul>
 </details>
 <details class="section-card featured-section" id="pwa-card" open>
-<summary><h2>📱 アプリのように使う・オフラインで読む</h2></summary>
+<summary><h2>📥 オフラインで読む・アプリのように使う</h2></summary>
 <p style="margin-bottom: 1.2rem; font-size: 1.15rem;">
-                    このサイトはホーム画面に追加して、アプリのように開けます。
-                    さらに、スマホ・タブレットでは各書籍の目次に「<b>📥 この本をオフライン保存</b>」ボタンが出ます。
-                    押しておくと、飛行機の中など電波のない場所でもその本を読めます。</p><div class="search-links" style="justify-content: flex-start; margin-top: 0;">
+                    本を保存しておくと、飛行機の中など電波のない場所でも読めます。</p>
+<div id="offline-box" hidden>
+<p id="offline-sum" role="status"></p>
+<div class="offline-track"><div id="offline-bar-fill"></div></div>
+<button class="search-btn" id="offline-all" type="button"></button>
+<p id="offline-note" role="status"></p>
+<details id="offline-books"><summary>本ごとの保存状況を見る・1冊ずつ保存する</summary>
+<ul id="offline-list"></ul>
+</details>
+<p class="offline-small">保存先は、いま開いているこのブラウザ（またはアプリ）の中です。iPhone では Safari とホーム画面のアプリで保存先が別なので、ふだん読むほうで保存してください。対訳・辞典・聖歌は入りません。</p>
+</div>
+<p style="margin-bottom: 1.2rem; font-size: 1.15rem;">ホーム画面に追加すると、アプリのように開けます。</p><div class="search-links" style="justify-content: flex-start; margin-top: 0;">
 <button class="search-btn" hidden="" id="install-btn" style="cursor: pointer; border-width: 1px; font-family: inherit;">📲 ホーム画面に追加する</button>
 </div><p id="install-hint" style="font-size: 1.05rem; opacity: 0.85; margin-top: 0.6rem;"></p>
 </details>
@@ -399,6 +409,7 @@
 
 
     <script src="theme/script.js?v=202610282236" defer></script>
+    <script src="theme/offline-home.js?v=202612251" defer></script>
     <script>
         // パソコンでは本の一覧を全部開いたまま。スマホでは主要文献だけ開き、ほかは題を押して開く
         if (matchMedia('(min-width: 769px)').matches) {

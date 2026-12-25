@@ -41,22 +41,29 @@
 </style>
 </head>
 <body>
-<main>
-    <h1>📡 オフラインです</h1>
-    <p>このページはまだ端末に保存されていません。電波のある場所で開くと読めます。</p>
+<main id="offline-page">
+    <h1 id="head">📴 オフラインです</h1>
+    <p id="lead">このページはまだ端末に保存されていません。電波のある場所で開くと読めます。</p>
     <div id="saved-wrap" hidden>
-        <p><b>この端末に保存済みの本</b>（オフラインでも読めます）:</p>
+        <p><b>この端末に保存済みの本 <span id="count"></span></b>（オフラインでも読めます）:</p>
         <ul id="saved-list"></ul>
     </div>
-    <p class="muted">各書籍の目次にある「📥 この本をオフライン保存」を押しておくと、電波のない場所でもその本を読めるようになります。</p>
+    <p class="muted">電波のあるときに、トップページの「オフラインで読む」か各書籍の目次の「📥 この本をオフライン保存」で保存しておくと、電波のない場所でも読めます。</p>
     <button onclick="location.reload()">もう一度読み込む</button>
+    <button onclick="location.href='/mimune-no-uraniwa/'">トップページへ</button>
 </main>
 <script>
+    // 帯の「保存した本を見る」から自分で開いたとき（読めなかったページの代わりではないとき）
+    if (/\/offline(\.html)?$/.test(location.pathname)) {
+        document.getElementById('head').textContent = '📚 保存した本';
+        document.getElementById('lead').textContent = 'この端末に保存してあり、電波がなくても読める本です。';
+    }
     // 保存済みの本の一覧（offline.js が localStorage に記録している）
     try {
         var reg = JSON.parse(localStorage.getItem('mimune.offline.books') || '{}');
         var names = Object.keys(reg);
         if (names.length) {
+            document.getElementById('count').textContent = names.length + '冊';
             var ul = document.getElementById('saved-list');
             names.forEach(function (book) {
                 var a = document.createElement('a');

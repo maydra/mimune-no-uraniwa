@@ -10,6 +10,8 @@ data/gacha.json はガチャ用に本文ページだけを選んだものなの�
 """
 import json
 import pathlib
+import subprocess
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / 'data' / 'offline-manifest.json'
@@ -18,6 +20,12 @@ SKIP_DIRS = {'_tools', 'data', 'theme', 'icons', 'music', '.git', 'Index', 'libr
              'download'}  # download/ は build_downloads.py が書き出す1ファイル版
 
 IMAGES = {'.gif', '.jpg', '.jpeg', '.png', '.webp', '.svg'}
+
+# まだ git に入れていない対訳（未公開の en/ko）は一覧に入れない。2026-12-20 に一度公開してしまった
+untracked = set(subprocess.run(['git', '-c', 'core.quotepath=off', 'ls-files', '-o', '--', 'taiyaku'], cwd=ROOT,
+                               capture_output=True, check=True).stdout.decode('utf-8').splitlines())
+if untracked:
+    print('  未公開なので外した:', ' '.join(sorted(untracked)))
 
 books = {}
 for d in sorted(ROOT.iterdir()):
@@ -28,7 +36,8 @@ for d in sorted(ROOT.iterdir()):
     if idx.exists() and 'location.replace(' in idx.read_text(encoding='utf-8', errors='ignore'):
         continue
     files = sorted(str(f.relative_to(ROOT)).replace('\\', '/')
-                   for f in d.rglob('*.html'))
+                   for f in d.rglob('*.html')
+                   if str(f.relative_to(ROOT)).replace('\\', '/') not in untracked)
     # 原理講論の図（dp/charts.js と dp/charts/*.json）。図は「図」を ON にしたときだけ読むので、
     # 開いただけでは保存されない（2026-10-30）
     extra = [d / 'charts.js'] + sorted((d / 'charts').glob('*.json'))
@@ -39,6 +48,9 @@ for d in sorted(ROOT.iterdir()):
     # 本文の図（統一思想要綱の img/*.jpg、訪韓修練会御言集の *.gif、2026-12-19）
     extra += sorted(f for f in d.rglob('*') if f.suffix.lower() in IMAGES
                     and f.parent != ROOT / 'touitusisou' / 'img')   # 元のスキャン。ページは fig/ の SVG を使う
+    # 本が自分で持っている CSS・JS（平和を愛する世界人として・聖歌など、2026-12-25）。対訳は大きいので入れない
+    if d.name != 'taiyaku':
+        extra += sorted(f for f in d.iterdir() if f.suffix in {'.js', '.css'} and f not in extra)
     files += [str(f.relative_to(ROOT)).replace('\\', '/') for f in extra if f.exists()]
     if files:
         books[d.name] = files
@@ -50,8 +62,26 @@ shared = sorted(str(f.relative_to(ROOT)).replace('\\', '/')
 shared += ['theme/reader.js', 'theme/gacha.js', 'data/gacha.json']  # 本ごとのランダム（random.html）が読む
 shared += ['theme/app-back.js']  # アプリで開いたときの左下の「←」（2026-11-30）
 
+shared += ['theme/offline-status.js']  # 「オフラインで表示中」の帯（2026-12-25）
+
+# ホームの「オフラインで読む」の一覧（theme/offline-home.js）: 本の名前と大きさ。ホームに並んでいる順。
+# 保存ボタンのある本だけ（対訳・式次第などは、保存しても電波なしでは動かない）
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from build_downloads import link_names  # noqa: E402
+info = {}
+for name, title in link_names(ROOT / 'index.html').items():
+    idx = ROOT / name / 'index.html'
+    if name in books and idx.exists() and 'id="offline-save-btn"' in idx.read_text(encoding='utf-8'):
+        if name.startswith('tenseikyou') and '天聖' not in title:
+            title = '天聖経 ' + title      # 篇の名前が単行本（真の父母・真の愛など）と同じなので
+        info[name] = {'title': title, 'bytes': sum((ROOT / f).stat().st_size for f in books[name])}
+for name in books:
+    idx = ROOT / name / 'index.html'
+    if name not in info and idx.exists() and 'id="offline-save-btn"' in idx.read_text(encoding='utf-8'):
+        print(f'  ホームにリンクが無いので一覧に出ない: {name}')
+
 OUT.parent.mkdir(exist_ok=True)
-OUT.write_text(json.dumps({'books': books, 'shared': shared}, ensure_ascii=False,
+OUT.write_text(json.dumps({'books': books, 'shared': shared, 'info': info}, ensure_ascii=False,
                           separators=(',', ':')), encoding='utf-8')
 total = sum(len(v) for v in books.values())
 print(f'{OUT.name}: {len(books)} books, {total} pages, '
