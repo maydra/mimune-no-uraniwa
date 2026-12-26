@@ -11,9 +11,11 @@
   - 掲示板の記事があとで直されても、対応表がずれないようにするため
   - 3冊の韓国語の掲示板は、案内の記事 W8MH/24「천일국 3대 경전」に並んでいる（SxxP 천성경（증보판）・UYjn 평화경・W2OB 참부모경）
 - 日本語: このサイトの `heiwakyou/HHNN.html`（掲示板 V1yi「2. 平和経」から組んだもの）
-- 英語: 前の試みの韓日英の連載（掲示板 VfHJ、記事 1492〜2010）の英語。全178講演のうち73講演しか無い
-  - `extract_en.py`（前の試みの道具で記事を言語に分ける）で一度だけ抜き出し、`src/VfHJ-en.jsonl` に置いた
-  - 残り101講演の英語は見つからなかった。ユーザーの判断で、いまは英語の欄に断りを出すだけ（2026-10-31。AI 訳で埋めるのは、Usage に余裕があるときの Todo）
+- 英語: 公式の英語版。2026-12-25 から全178講演が公式の英語（それまで105講演は丸ごと AI 訳だった）
+  - 73講演は韓日英の連載（掲示板 VfHJ、記事 1492〜2010）の英語。`extract_en.py` で `src/VfHJ-en.jsonl` に置いた。公式の英語版と同じ文だと確かめた
+  - 残り105講演と、連載に無かった日付・場所の行やあいさつは、掲示板 VUEp「2. Pyeong Hwa Gyeong」の篇の扉（記事 1〜10）に付いた PDF から。`extract_en_pdf.py` で `src/VUEp-pdf-en.jsonl` に置いた
+  - VUEp の記事のほうは使わない。0911・0913・0914 に別の講演（1011・1013・1014）が貼られ、0918・0919 が無く、「’」が化けた所もある
+  - 0615 の英語版は行事の日付が違う（韓国語 1995年1月8日、英語 1995年8月20日）。0705 の英語版は後ろの8割が別の文なので、そこは AI 訳で補い、英語版にしか無い文に印を付けた
   - 突き合わせで見つけた組み方の誤りは、`_tools/cafe_books/build_books.py` で直した（英語の略称の所で切れた段落、第四篇14 の章の見出し）
 
 ### 講演の対応
@@ -33,6 +35,7 @@
 | 2' | 韓英の対応表と注。`TASK-align-en.md`（英語のある73講演。`work/batches-en.json` の32組） | `work/align-en/HHNN.json`（材料は `work/sections-en/HHNN.txt`） |
 | 3' | 英語版で省かれた所の AI 訳。`frags.py list --lang en` → `TASK-translate-en.md`。講演の題は連載に無いので `work/trans/en-titles.json` に韓国語の題からの非公式訳（画面に「(unofficial)」） | `work/trans/en/*.json` |
 | 3'' | 英語版の無い105講演の丸ごと AI 訳。`full_en.py list` → `TASK-translate-en-full.md`（`work/batches-en-full.json` の13組）→ `full_en.py apply`（訳がそろった講演だけ対応表を作り、題を `en-titles.json` に足す）。対応表の `"full_ai": true` で画面に断りが出る | `work/trans/en/full-HHNN.json`・`work/trans/titles-full/HHNN.txt` |
+| 2'・3' の作り直し（2026-12-25） | `align_en_run.py new`（105講演の対応表）→ `align_en_run.py extra`（73講演に足した文を入れる）→ `audit_en_run.py`（別の回で見直し）→ `frags.py list --lang en` で残りを訳す。3'' の丸ごと AI 訳は、省かれた所を補う訳としてだけ使う | `work/align-en/`・`work/align-en-audit/`（直した点） |
 | 4 | `build.py`。英語の材料のうち本の本文でない部分は画面から除く（`clean_en`: 連載の継ぎ目の見出し「題 - 2」と、0801 に重なって入った E118〜E138。対応表には残す） | `taiyaku/heiwakyou/`（index.html・book.js・data/*.js） |
 
 ```

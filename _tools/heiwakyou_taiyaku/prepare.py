@@ -29,6 +29,7 @@ ROOT = HERE.parents[1]
 KO_SRC = HERE / 'src' / 'UYjn.jsonl'     # _tools/cafe_books/raw/UYjn.jsonl の写し（掲示板の記事が変わっても対応表がずれないように固定）
 SITE = ROOT / 'heiwakyou'
 EN_SRC = HERE / 'src' / 'VfHJ-en.jsonl'  # 英語（73講演だけ）。extract_en.py が韓日英の連載から抜き出したもの
+PDF_SRC = HERE / 'src' / 'VUEp-pdf-en.jsonl'  # 公式の英語版の PDF（全178講演、2026-12-25）。extract_en_pdf.py
 OUT_EN = HERE / 'work' / 'sections-en'
 OUT = HERE / 'work' / 'sections'
 MERGE = {62: [62, 63, 64, 65, 66]}      # 天国を開く門 真の家庭 1〜5 → 0414
@@ -134,6 +135,32 @@ def en_items(arts):
     return out
 
 
+def pdf_items(rec, old=None):
+    """公式の英語版の PDF の1講演 → [{s, p, t, kind}]。
+    old（連載から作った英語）があれば、番号を変えないよう old のあとに、連載に無い日付・場所の行と段落だけを足す（"x": 1）"""
+    flat = lambda t: re.sub(r'[^a-z0-9]', '', t.lower())
+    out = list(old or [])
+    have = flat(' '.join(x['t'] for x in out))
+    words = lambda t: re.findall(r'[a-z0-9]+', t.lower())
+    grams = lambda t: (lambda w: {tuple(w[i:i + 4]) for i in range(len(w) - 3)})(words(t))
+    old_grams = grams(' '.join(x['t'] for x in out))
+    s, pi = len(out), max((x['p'] for x in out), default=0)
+    for kind, line in [('meta', l) for l in rec['head']] + [('p', l) for l in rec['lines']]:
+        if old and flat(line)[:60] in have:
+            continue
+        if kind == 'p' and len(line) < 100 and not re.search(r'[.?!:,;”’)\]…]$', line):
+            kind = 'head'
+        pi += 1
+        for t in (en_sentences(line) if kind == 'p' else [line]):
+            if old:                                  # 文がほぼそのまま連載にあるなら足さない
+                g = grams(t)
+                if flat(t) in have or (g and len(g & old_grams) / len(g) > 0.6):
+                    continue
+            s += 1
+            out.append({'s': s, 'p': pi, 't': t, 'kind': kind, **({'x': 1} if old else {})})
+    return out
+
+
 def ja_page(path):
     soup = BeautifulSoup(path.read_text(encoding='utf-8'), 'html.parser')
     title = soup.select_one('.chapter-head h2').get_text(strip=True)
@@ -185,6 +212,7 @@ def main():
         if line.strip():
             r = json.loads(line)
             en_src.setdefault(r['key'], []).append(r)
+    pdf = {r['key']: r for r in map(json.loads, PDF_SRC.read_text(encoding='utf-8').splitlines())}
     OUT.mkdir(parents=True, exist_ok=True)
     OUT_EN.mkdir(parents=True, exist_ok=True)
     report, total = [], {'ko': 0, 'ja': 0, 'ko_chars': 0, 'ja_chars': 0}
@@ -210,8 +238,11 @@ def main():
                'title': {'ko': re.sub(r'\s*\d+$', '', ko_title(posts[0])) if len(posts) > 1 else ko_title(posts[0]), 'ja': title_ja},
                'serials': [serial(r) for r in posts], 'posts': [r['n'] for r in posts], 'ko': ko, 'ja': ja}
         if key in en_src:
-            sec['en'] = en_items(en_src[key])
+            sec['en'] = pdf_items(pdf[key], en_items(en_src[key]))
             sec['en_posts'] = [r['id'] for r in en_src[key]]
+        else:
+            sec['en'] = pdf_items(pdf[key])
+        sec['title']['en'] = pdf[key]['title']
         (OUT / f'{key}.json').write_text(json.dumps(sec, ensure_ascii=False, indent=1), encoding='utf-8')
         mark = {'meta': ' 頭', 'head': ' 見出し', 'p': ''}
         txt = [f'# {key}  第{sec["hen"]}篇 {sec["num"]}  {sec["title"]["ko"]} / {title_ja}', '',
@@ -224,7 +255,7 @@ def main():
             txt = [f'# {key}  第{sec["hen"]}篇 {sec["num"]}  {sec["title"]["ko"]} / {title_ja}', '',
                    '## 韓国語（原文。[頭] は日付・場所・行事の行、[見出し] は小見出し）']
             txt += [f'K{x["n"]}{" [" + mark[x["kind"]].strip() + "]" if x["kind"] != "p" else ""}: {x["t"]}' for x in ko]
-            txt += ['', '## 英語（韓日英の連載の英語。[pN] は段落）']
+            txt += ['', '## 英語（公式の英語版。[pN] は段落。[頭] は日付・場所・行事の行）']
             txt += [f'E{x["s"]} [p{x["p"]}{mark[x["kind"]]}]: {x["t"]}' for x in sec['en']]
             (OUT_EN / f'{key}.txt').write_text('\n'.join(txt) + '\n', encoding='utf-8')
             total['en'] = total.get('en', 0) + len(sec['en'])

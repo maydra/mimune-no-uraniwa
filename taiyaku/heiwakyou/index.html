@@ -236,17 +236,6 @@ try{var c=JSON.parse(localStorage.getItem("heiwakyou.theme"));if(c!=="light"&&c!
     .cell{break-inside:avoid}
     .cell.on{background:none;box-shadow:none}
   }
-  #brk{display:none}
-  .cell .cnote{display:block;margin-top:.6em;font-size:.82em;line-height:1.65;color:var(--muted)}
-  .cell .jaonly{text-decoration:underline dotted var(--markline);text-decoration-thickness:2px;text-underline-offset:.3em}
-  .cell .jobadge{display:inline-block;font-size:.66em;line-height:1.55;padding:0 .55em;margin-right:.4em;
-    border:1px solid var(--markline);border-radius:999px;color:var(--markline);vertical-align:.15em;white-space:nowrap}
-  .cell .aiseg{color:var(--muted);background:color-mix(in srgb,var(--mark) 45%,transparent);
-    border-radius:3px;padding:0 .15em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-  .cell .aisegtag{color:var(--markline)}
-  body.hideai .cell .aiseg,body.hideai .cell .aisegtag{display:none}
-  .cell.hd .body{font-weight:700}
-  .cell.meta .body{font-size:.86em;color:var(--muted)}
   /* 2026-12-07 小さめのバー */
   /* ユーザー「ページ間移動の◀▶もあまり使わなそう」「最小状態で三言語表示非表示できるように」
      「uiぜんたいをもうすこしちっちゃく」。◀▶は隠すだけ（← → のキーと章の選択で動ける）。
@@ -267,6 +256,17 @@ try{var c=JSON.parse(localStorage.getItem("heiwakyou.theme"));if(c!=="light"&&c!
   /* 上の◀▶の代わりに、本文の終わりに前後の節へのボタン */
   .secnav{display:flex;justify-content:space-between;gap:10px;max-width:1600px;margin:18px auto 40px;padding:0 var(--pad)}
   .secnav button{font:inherit;font-size:14px;padding:8px 14px;border-radius:8px}
+  #brk{display:none}
+  .cell .cnote{display:block;margin-top:.6em;font-size:.82em;line-height:1.65;color:var(--muted)}
+  .cell .jaonly{text-decoration:underline dotted var(--markline);text-decoration-thickness:2px;text-underline-offset:.3em}
+  .cell .jobadge{display:inline-block;font-size:.66em;line-height:1.55;padding:0 .55em;margin-right:.4em;
+    border:1px solid var(--markline);border-radius:999px;color:var(--markline);vertical-align:.15em;white-space:nowrap}
+  .cell .aiseg{color:var(--muted);background:color-mix(in srgb,var(--mark) 45%,transparent);
+    border-radius:3px;padding:0 .15em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .cell .aisegtag{color:var(--markline)}
+  body.hideai .cell .aiseg,body.hideai .cell .aisegtag{display:none}
+  .cell.hd .body{font-weight:700}
+  .cell.meta .body{font-size:.86em;color:var(--muted)}
 </style>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXQ0QTBYTR"></script>
@@ -391,9 +391,9 @@ document.addEventListener("DOMContentLoaded", () => {
       aiSegTag: "色付きの所は非公式訳", aiSegT: "色付きの所は、訳書で省かれていた語句を韓国語から訳した非公式訳です（「非公式訳」ボタンで消せます）",
       noHit: "見つかりませんでした",
       searching: (n) => `${n} 節を読み込んでいます…`,
-      foot: (links) => `出典（${links}）: 韓国語は Daum カフェ「천일국 경전방」の掲示板「2. 평화경」、日本語はみ旨の裏庭の『平和経』（同じカフェの「2. 平和経」から組んだもの）。`
-        + `日本語版で省かれている所は、韓国語から訳した非公式訳で補っています（「非公式訳」ボタンで消せます）。`
-        + `日本語版が中身を書き換えている所と、日本語版にしか無い文には「※」の注を付けました。`,
+      foot: (links) => `出典（${links}）: 韓国語は Daum カフェ「천일국 경전방」の掲示板「2. 평화경」、日本語はみ旨の裏庭の『平和経』（同じカフェの「2. 平和経」から組んだもの）、英語は同じカフェの「2. Pyeong Hwa Gyeong」。`
+        + `日本語版・英語版で省かれている所は、韓国語から訳した非公式訳で補っています（「非公式訳」ボタンで消せます）。`
+        + `訳書が中身を書き換えている所と、訳書にしか無い文には「※」の注を付けました。`,
     },
     ko: {
       title: "평화경 한일영 대역", brand: "천일국 경전 대역",
@@ -440,9 +440,9 @@ document.addEventListener("DOMContentLoaded", () => {
       aiSegTag: "색 바탕은 비공식 번역", aiSegT: "색 바탕 부분은 번역판에서 생략된 어구를 한국어에서 옮긴 비공식 번역입니다 (「비공식 번역」 버튼으로 숨길 수 있습니다)",
       noHit: "찾지 못했습니다",
       searching: (n) => `${n}개 절을 읽고 있습니다…`,
-      foot: (links) => `출처 (${links}): 한국어는 다음 카페 「천일국 경전방」의 게시판 「2. 평화경」, 일본어는 미무네노 우라니와의 『平和経』 (같은 카페의 「2. 平和経」에서 엮은 것). `
-        + `일본어판에서 생략된 부분은 한국어에서 옮긴 비공식 번역으로 채웠습니다 (「비공식 번역」 버튼으로 숨길 수 있습니다). `
-        + `일본어판이 내용을 바꾼 곳과 일본어판에만 있는 문장에는 「※」 주를 달았습니다.`,
+      foot: (links) => `출처 (${links}): 한국어는 다음 카페 「천일국 경전방」의 게시판 「2. 평화경」, 일본어는 미무네노 우라니와의 『平和経』 (같은 카페의 「2. 平和経」에서 엮은 것), 영어는 같은 카페의 「2. Pyeong Hwa Gyeong」. `
+        + `일본어판·영어판에서 생략된 부분은 한국어에서 옮긴 비공식 번역으로 채웠습니다 (「비공식 번역」 버튼으로 숨길 수 있습니다). `
+        + `번역판이 내용을 바꾼 곳과 번역판에만 있는 문장에는 「※」 주를 달았습니다.`,
     },
     en: {
       title: "Pyeong Hwa Gyeong — Korean–Japanese–English Parallel", brand: "Cheon Il Guk Scripture Parallel",
@@ -495,9 +495,9 @@ document.addEventListener("DOMContentLoaded", () => {
       aiSegTag: "Shaded: unofficial translation", aiSegT: "Shaded words were left out of the translated edition and are an unofficial translation from the Korean (hide them with the Unofficial button)",
       noHit: "Nothing found",
       searching: (n) => `Loading ${n} sections…`,
-      foot: (links) => `Sources (${links}): the Korean is from the board "2. 평화경" in the Daum cafe "천일국 경전방"; the Japanese is the 平和経 on this site (built from the board "2. 平和経" in the same cafe). `
-        + `Passages left out of the Japanese edition are filled with unofficial translations from the Korean (hide them with the Unofficial button). `
-        + `Notes marked ※ point out where the Japanese edition changes the content, and sentences found only in the Japanese edition.`,
+      foot: (links) => `Sources (${links}): the Korean is from the board "2. 평화경" in the Daum cafe "천일국 경전방"; the Japanese is the 平和経 on this site (built from the board "2. 平和経" in the same cafe); the English is from the board "2. Pyeong Hwa Gyeong" in the same cafe. `
+        + `Passages left out of the Japanese or English edition are filled with unofficial translations from the Korean (hide them with the Unofficial button). `
+        + `Notes marked ※ point out where a translated edition changes the content, and sentences found only in that edition.`,
     },
   };
   // 参考訳の札だけは**その欄の言語**で出す。英語の欄を読んでいる人が読めなければ意味がない

@@ -356,19 +356,19 @@ def patch_viewer(src, with_en=False):
          f'title: "Pyeong Hwa Gyeong — {T_EN}", brand: "Cheon Il Guk Scripture Parallel",'),
         ('foot: (links) => `出典: Daum カフェ「천일국 경전방」の各記事（${links}）。`\n'
          '        + `段落の対応づけは文字数から機械的に推定したものです。ずれていたら元記事で確かめてください。`,',
-         'foot: (links) => `出典（${links}）: 韓国語は Daum カフェ「천일국 경전방」の掲示板「2. 평화경」、日本語はみ旨の裏庭の『平和経』（同じカフェの「2. 平和経」から組んだもの）。`\n'
-         '        + `日本語版で省かれている所は、韓国語から訳した非公式訳で補っています（「非公式訳」ボタンで消せます）。`\n'
-         '        + `日本語版が中身を書き換えている所と、日本語版にしか無い文には「※」の注を付けました。`,'),
+         'foot: (links) => `出典（${links}）: 韓国語は Daum カフェ「천일국 경전방」の掲示板「2. 평화경」、日本語はみ旨の裏庭の『平和経』（同じカフェの「2. 平和経」から組んだもの）、英語は同じカフェの「2. Pyeong Hwa Gyeong」。`\n'
+         '        + `日本語版・英語版で省かれている所は、韓国語から訳した非公式訳で補っています（「非公式訳」ボタンで消せます）。`\n'
+         '        + `訳書が中身を書き換えている所と、訳書にしか無い文には「※」の注を付けました。`,'),
         ('foot: (links) => `출처: 다음 카페 「천일국 경전방」의 각 글 (${links}). `\n'
          '        + `문단 짝짓기는 글자 수를 바탕으로 기계가 추정한 것입니다. 어긋나 보이면 원글에서 확인해 주십시오.`,',
-         'foot: (links) => `출처 (${links}): 한국어는 다음 카페 「천일국 경전방」의 게시판 「2. 평화경」, 일본어는 미무네노 우라니와의 『平和経』 (같은 카페의 「2. 平和経」에서 엮은 것). `\n'
-         '        + `일본어판에서 생략된 부분은 한국어에서 옮긴 비공식 번역으로 채웠습니다 (「비공식 번역」 버튼으로 숨길 수 있습니다). `\n'
-         '        + `일본어판이 내용을 바꾼 곳과 일본어판에만 있는 문장에는 「※」 주를 달았습니다.`,'),
+         'foot: (links) => `출처 (${links}): 한국어는 다음 카페 「천일국 경전방」의 게시판 「2. 평화경」, 일본어는 미무네노 우라니와의 『平和経』 (같은 카페의 「2. 平和経」에서 엮은 것), 영어는 같은 카페의 「2. Pyeong Hwa Gyeong」. `\n'
+         '        + `일본어판·영어판에서 생략된 부분은 한국어에서 옮긴 비공식 번역으로 채웠습니다 (「비공식 번역」 버튼으로 숨길 수 있습니다). `\n'
+         '        + `번역판이 내용을 바꾼 곳과 번역판에만 있는 문장에는 「※」 주를 달았습니다.`,'),
         ('foot: (links) => `Source: the posts in the Daum cafe "천일국 경전방" (${links}). `\n'
          '        + `The paragraph pairing is estimated mechanically from text length; if it looks off, check the original post.`,',
-         'foot: (links) => `Sources (${links}): the Korean is from the board "2. 평화경" in the Daum cafe "천일국 경전방"; the Japanese is the 平和経 on this site (built from the board "2. 平和経" in the same cafe). `\n'
-         '        + `Passages left out of the Japanese edition are filled with unofficial translations from the Korean (hide them with the Unofficial button). `\n'
-         '        + `Notes marked ※ point out where the Japanese edition changes the content, and sentences found only in the Japanese edition.`,'),
+         'foot: (links) => `Sources (${links}): the Korean is from the board "2. 평화경" in the Daum cafe "천일국 경전방"; the Japanese is the 平和経 on this site (built from the board "2. 平和経" in the same cafe); the English is from the board "2. Pyeong Hwa Gyeong" in the same cafe. `\n'
+         '        + `Passages left out of the Japanese or English edition are filled with unofficial translations from the Korean (hide them with the Unofficial button). `\n'
+         '        + `Notes marked ※ point out where a translated edition changes the content, and sentences found only in that edition.`,'),
         ('wMoved: "⇄印の英語は、対訳のため翻訳版の掲載順から移動してあります",',
          'wMoved: "⇄印の訳文は、韓国語の順に合わせるため、訳書（日本語版）の順番から移動してあります",\n      wNoEn: "この講演の英語版は見つかっていません（英語の欄は空です）",\n      wFullAi: "この講演の英語版は見つかっていません（英語の欄は全部、韓国語からの非公式の AI 訳です）",'),
         ('mvTitle: "対訳のため、翻訳版に掲載されていた順番から移動してあります",',
@@ -472,7 +472,6 @@ def main():
     secs = []
     (OUT / 'data').mkdir(parents=True, exist_ok=True)
     with_en = any((HERE / 'work' / 'align-en').glob('*.json'))
-    en_titles = json.loads((HERE / 'work' / 'trans' / 'en-titles.json').read_text(encoding='utf-8'))
     for f in sorted(SEC.glob('*.json')):
         sec = json.loads(f.read_text(encoding='utf-8'))
         als = {'ja': json.loads((ALIGN / f.name).read_text(encoding='utf-8'))}
@@ -484,10 +483,9 @@ def main():
         cells, n = rows_of(sec, als, trans)
         key, h, num = sec['key'], sec['hen'], sec['num']
         hj, hk = f'第{KANJI[h]}篇 {hen[h]["ja"]}', f'제{h}편 {hen[h]["ko"]}'
-        # 連載には講演そのものの英語の題が無い（記事ごとの小見出しだけ）ので、韓国語の題からの非公式訳を札付きで出す
-        en_title = en_titles.get(key, '') if 'en' in als else ''
+        en_title = sec['title'].get('en', '') if 'en' in als else ''   # 公式の英語版の題（PDF の目次）
         titles = {'ja': sec['title']['ja'], 'ko': sec['title']['ko'],
-                  'en': f'{en_title} (unofficial)' if en_title else ''}
+                  'en': en_title}
         header = {'ja': [BOOK['ja'], hj, sec['title']['ja']], 'ko': [BOOK['ko'], hk, sec['title']['ko']],
                   'en': [titles['en']] if titles['en'] else []}
         langs = [L for L in ('en', 'ja', 'ko') if cells.get(L)]

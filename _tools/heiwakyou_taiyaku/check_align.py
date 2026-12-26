@@ -40,21 +40,26 @@ def flat(s):
     return re.sub(r'[\s"“”\'‘’]', '', s)
 
 
-def check(no, lang='ja', part=None):
+def check_obj(al, sec, drop=()):
+    """まだ書いていない韓英の対応表（align_en_run.py）を調べて、誤りだけを返す"""
+    return check(al.get('key', '?'), 'en', obj=(al, sec))[0]
+
+
+def check(no, lang='ja', part=None, obj=None):
     """no は節の名前（"0101"）"""
     L, N, M = lang, NAME[lang], MARK[lang]
-    sec = json.loads((SEC / f'{no}.json').read_text(encoding='utf-8'))
+    sec = obj[1] if obj else json.loads((SEC / f'{no}.json').read_text(encoding='utf-8'))
     path = align_dir(L) / f'{no}.json'
     if part:   # 長い講演を分けて組むとき: work/align-parts/HHNN-P.json。k_range・j_range の中だけを調べる
         path = HERE / 'work' / 'align-parts' / f'{no}-{part}.json'
-    if not path.exists():
+    if not obj and not path.exists():
         return [f'{path.name} が無い'], [], {}
     try:
-        al = json.loads(path.read_text(encoding='utf-8'))
+        al = obj[0] if obj else json.loads(path.read_text(encoding='utf-8'))
     except json.JSONDecodeError as e:
         return [f'JSON が読めない: {e}'], [], {}
     errs, info = [], []
-    if al.get('key') != no:
+    if al.get('key') != sec['key']:
         errs.append(f'"key" が {al.get("key")}（"{no}" のはず）')
     ko_text = {x['n']: x['t'] for x in sec['ko']}
     ko_kind = {x['n']: x['kind'] for x in sec['ko']}
@@ -127,7 +132,7 @@ def check(no, lang='ja', part=None):
     t_all = range(jr[0], jr[1] + 1) if jr else range(1, nt + 1)
     miss_ko = sorted(set(k_all) - set(seen_ko))
     dup_ko = sorted({n for n in seen_ko if seen_ko.count(n) > 1})
-    miss_t = sorted(set(t_all) - set(seen_t))
+    miss_t = sorted(set(t_all) - set(seen_t) - set(al.get('en_drop', [])))   # en_drop: 連載の文の言い直しで、使わない文
     dup_t = sorted({n for n in seen_t if seen_t.count(n) > 1})
     bad_t = sorted(n for n in set(seen_t) if n not in t_all)
     if miss_ko:
