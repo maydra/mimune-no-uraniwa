@@ -32,6 +32,9 @@ h1,h2,h3,h4 { line-height:1.5; }
 rt { font-size:.5em; }
 blockquote { margin:0; }
 img { max-width:100%; height:auto; }
+figure { margin:1.2em 0; text-align:center; }
+figcaption { font-size:.85em; opacity:.75; }
+@media (prefers-color-scheme: dark) { .book-fig img, .fig img { filter:invert(1) contrast(1.15); mix-blend-mode:screen; } }
 .tools { position:fixed; right:.7rem; bottom:.7rem; display:flex; gap:.4rem; }
 .tools button, .tools a { font:inherit; font-size:.9rem; min-width:2.6rem; padding:.4rem .6rem;
   border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--fg);
@@ -41,7 +44,8 @@ img { max-width:100%; height:auto; }
 <h1 class="book-title">人の生涯</h1>
 <p class="book-note">み旨の裏庭 ｜ オフライン用の1ファイル版 ｜ <a href="https://maydra.github.io/mimune-no-uraniwa/hitonosyougai/index.html">サイトで開く</a></p>
 <details class="book-toc" open><summary>目次</summary><ol><li><details><summary><a href="#hitonosyougai_001">第一章 人の生涯</a></summary><ul><li><a href="#hitonosyougai_001--001">人の生涯</a></li><li><a href="#hitonosyougai_001--002">第一章　人の生涯</a></li><li><a href="#hitonosyougai_001--003">第一節　人生の諸問題</a></li><li><a href="#hitonosyougai_001--004">一　人生とは何か</a></li><li><a href="#hitonosyougai_001--005">１　今日まで迷路のようだった人生の諸問題</a></li><li><a href="#hitonosyougai_001--006">２　動機と目的が分からない人生</a></li><li><a href="#hitonosyougai_001--007">３　失われた自分を取り戻さなければ</a></li><li><a href="#hitonosyougai_001--008">４　神様が存在するのならば、指導方法が現れるべき</a></li><li><a href="#hitonosyougai_001--009">二　人間は原因的存在ではない</a></li><li><a href="#hitonosyougai_001--010">三　最短距離は一つ</a></li><li><a href="#hitonosyougai_001--011">四　なぜ生きるのか</a></li><li><a href="#hitonosyougai_001--012">１　何のために生きるのか</a></li><li><a href="#hitonosyougai_001--013">２　だれのために生きるのか</a></li><li><a href="#hitonosyougai_001--014">３　愛のために生きる</a></li><li><a href="#hitonosyougai_001--015">第二節　人間の誕生</a></li><li><a href="#hitonosyougai_001--016">一　私たちに対する祈祷</a></li><li><a href="#hitonosyougai_001--017">二　人間は自分の意志で生まれた存在ではない</a></li><li><a href="#hitonosyougai_001--018">三　本来神様の愛によって生まれた人間</a></li><li><a href="#hitonosyougai_001--019">四　堕落により過って生まれた人間</a></li><li><a href="#hitonosyougai_001--020">五　生まれた理由</a></li><li><a href="#hitonosyougai_001--021">六　生まれた目的</a></li></ul></details></li><li><details><summary><a href="#hitonosyougai_002">第三節 人生と時</a></summary><ul><li><a href="#hitonosyougai_002--001">人の生涯</a></li><li><a href="#hitonosyougai_002--002">第三節　人生と時</a></li><li><a href="#hitonosyougai_002--003">一　人生とは短いもの</a></li><li><a href="#hitonosyougai_002--004">二　一生において最も重要な時</a></li><li><a href="#hitonosyougai_002--005">三　人生と時</a></li><li><a href="#hitonosyougai_002--006">四　先祖の功績と運</a></li><li><a href="#hitonosyougai_002--007">五　運命と宿命</a></li><li><a href="#hitonosyougai_002--008">第四節　人間の行くべき道</a></li><li><a href="#hitonosyougai_002--009">一　一寸先は闇の人生</a></li><li><a href="#hitonosyougai_002--010">二　私たちはどこへ行くべきか</a></li><li><a href="#hitonosyougai_002--011">三　一生は霊界のための準備期間</a></li></ul></details></li><li><details><summary><a href="#hitonosyougai_003">第二章・私・と真なる人の道</a></summary><ul><li><a href="#hitonosyougai_003--001">人の生涯</a></li><li><a href="#hitonosyougai_003--002">第二章・私・と真なる人の道</a></li><li><a href="#hitonosyougai_003--003">第一節　私</a></li><li><a href="#hitonosyougai_003--004">一　「私」はだれか</a></li><li><a href="#hitonosyougai_003--005">１　自覚すべき「私」</a></li><li><a href="#hitonosyougai_003--006">２　自分の価値</a></li><li><a href="#hitonosyougai_003--007">二　自分は歴史的結実体</a></li><li><a href="#hitonosyougai_003--008">１　自分の起源は神様</a></li><li><a href="#hitonosyougai_003--009">２　自分の根源は愛</a></li><li><a href="#hitonosyougai_003--010">３　三大父母による自分</a></li><li><a href="#hitonosyougai_003--011">４　自分の背景は先祖</a></li><li><a href="#hitonosyougai_003--012">５　自分は歴史的結実体</a></li><li><a href="#hitonosyougai_003--013">第二節　心と体の関係</a></li><li><a href="#hitonosyougai_003--014">一　本然の心と体</a></li><li><a href="#hitonosyougai_003--015">１　本然の心と体の関係</a></li><li><a href="#hitonosyougai_003--016">２　人間の本然の心とは</a></li><li><a href="#hitonosyougai_003--017">イ）心の主体と宗教</a></li><li><a href="#hitonosyougai_003--018">ロ）本然の心の動き</a></li><li><a href="#hitonosyougai_003--019">ハ）心の大きさ</a></li><li><a href="#hitonosyougai_003--020">ニ）心の基・情・知・意</a></li><li><a href="#hitonosyougai_003--021">二　堕落による心と体</a></li><li><a href="#hitonosyougai_003--022">１　心と体の闘い</a></li><li><a href="#hitonosyougai_003--023">２　心の願いと体の願い</a></li><li><a href="#hitonosyougai_003--024">三　肉身復帰</a></li><li><a href="#hitonosyougai_003--025">１　堕落した結果の肉身と霊人体</a></li><li><a href="#hitonosyougai_003--026">イ）肉身</a></li><li><a href="#hitonosyougai_003--027">ロ）霊人体</a></li><li><a href="#hitonosyougai_003--028">２　堕落した肉身の性向</a></li><li><a href="#hitonosyougai_003--029">３　心と体の力の比率</a></li><li><a href="#hitonosyougai_003--030">４　肉身復帰</a></li><li><a href="#hitonosyougai_003--031">イ）肉身復帰のための姿勢</a></li><li><a href="#hitonosyougai_003--032">ロ）肉身主管の方法</a></li><li><a href="#hitonosyougai_003--033">５　肉身を主管すれば神様が臨在</a></li></ul></details></li><li><details><summary><a href="#hitonosyougai_004">第三節 真なる人の行くべき道</a></summary><ul><li><a href="#hitonosyougai_004--001">人の生涯</a></li><li><a href="#hitonosyougai_004--002">第三節　真なる人の行くべき道</a></li><li><a href="#hitonosyougai_004--003">一　人格者の道</a></li><li><a href="#hitonosyougai_004--004">１　「人格者」とは</a></li><li><a href="#hitonosyougai_004--005">２　人格の中心・心情</a></li><li><a href="#hitonosyougai_004--006">３　人格完成の方法</a></li><li><a href="#hitonosyougai_004--007">４　人格者の生活様相</a></li><li><a href="#hitonosyougai_004--008">二　聖人の道</a></li><li><a href="#hitonosyougai_004--009">１　統一教会は「聖人になろう」を主張</a></li><li><a href="#hitonosyougai_004--010">２　聖人の主張と教え</a></li><li><a href="#hitonosyougai_004--011">イ）聖人はどんな方か</a></li><li><a href="#hitonosyougai_004--012">ロ）聖人は宗教と神を主張</a></li><li><a href="#hitonosyougai_004--013">ハ）聖人の教え</a></li><li><a href="#hitonosyougai_004--014">３　聖人の教えに対する今日の観点</a></li><li><a href="#hitonosyougai_004--015">４　聖人と偉人の差異</a></li><li><a href="#hitonosyougai_004--016">５　四大聖人</a></li><li><a href="#hitonosyougai_004--017">６　聖人中の聖人</a></li><li><a href="#hitonosyougai_004--018">７　聖人・当代には冷遇される</a></li><li><a href="#hitonosyougai_004--019">８　聖人はあがめ奉る対象</a></li><li><a href="#hitonosyougai_004--020">三　聖子の道</a></li><li><a href="#hitonosyougai_004--021">１　聖子の意味</a></li><li><a href="#hitonosyougai_004--022">２「聖子」という言葉・この上なく幸福な言葉</a></li><li><a href="#hitonosyougai_004--023">３　皆さんも聖子になりなさい</a></li><li><a href="#hitonosyougai_004--024">四　孝行者になる道</a></li><li><a href="#hitonosyougai_004--025">１　孝行者とは何か</a></li><li><a href="#hitonosyougai_004--026">２　孝行を重要視する理由</a></li><li><a href="#hitonosyougai_004--027">３　孝行者はどのようにしてなるか</a></li><li><a href="#hitonosyougai_004--028">イ）父母の心の方向と一致すべきである</a></li><li><a href="#hitonosyougai_004--029">ロ）父母の心情と事情が体恤されるべき</a></li><li><a href="#hitonosyougai_004--030">ハ）父母の困難に耐えるべき</a></li><li><a href="#hitonosyougai_004--031">ニ）「孝行者」という言葉は悲惨を随伴</a></li></ul></details></li><li><details><summary><a href="#hitonosyougai_005">第三章 望ましい青年期</a></summary><ul><li><a href="#hitonosyougai_005--001">人の生涯</a></li><li><a href="#hitonosyougai_005--002">第三章　望ましい青年期</a></li><li><a href="#hitonosyougai_005--003">第一節　成和青年</a></li><li><a href="#hitonosyougai_005--004">一　青年期とは</a></li><li><a href="#hitonosyougai_005--005">二　成和青年の道</a></li><li><a href="#hitonosyougai_005--006">１　成和青年が行くべき道</a></li><li><a href="#hitonosyougai_005--007">２　先生の青年時代の経験</a></li><li><a href="#hitonosyougai_005--008">３　建築物の土台となれ</a></li><li><a href="#hitonosyougai_005--009">４　三〇歳前に苦労せよ</a></li><li><a href="#hitonosyougai_005--010">５　三〇歳前には多方面の訓練をせよ</a></li><li><a href="#hitonosyougai_005--011">三　成和大学生</a></li><li><a href="#hitonosyougai_005--012">１　成和は大きな名前</a></li><li><a href="#hitonosyougai_005--013">２　成和大学生が持つべき基準</a></li><li><a href="#hitonosyougai_005--014">３　卒業後、就職よりみ旨の道が重要</a></li><li><a href="#hitonosyougai_005--015">四　知識と学問に対する姿勢</a></li><li><a href="#hitonosyougai_005--016">１　知識と生命</a></li><li><a href="#hitonosyougai_005--017">２　知識と心情</a></li><li><a href="#hitonosyougai_005--018">３　神様は知識を勧告しなかった</a></li><li><a href="#hitonosyougai_005--019">４　専門家になるには</a></li><li><a href="#hitonosyougai_005--020">５　絶対価値を中心として収拾すべき</a></li><li><a href="#hitonosyougai_005--021">６　若者が知るべきこと</a></li><li><a href="#hitonosyougai_005--022">五　成和青年の姿勢</a></li><li><a href="#hitonosyougai_005--023">１　内的自我の確立</a></li><li><a href="#hitonosyougai_005--024">２　決心した以上押し通せ</a></li><li><a href="#hitonosyougai_005--025">３　外的姿勢</a></li><li><a href="#hitonosyougai_005--026">六　青年に施された祈祷</a></li></ul></details></li><li><details><summary><a href="#hitonosyougai_006">第二節 青年とタイミング</a></summary><ul><li><a href="#hitonosyougai_006--001">人の生涯</a></li><li><a href="#hitonosyougai_006--002">第二節　青年とタイミング</a></li><li><a href="#hitonosyougai_006--003">一　今という時</a></li><li><a href="#hitonosyougai_006--004">二　タイミング</a></li><li><a href="#hitonosyougai_006--005">１　時がある</a></li><li><a href="#hitonosyougai_006--006">２　時と召命</a></li><li><a href="#hitonosyougai_006--007">３　歴史の中でのタイミング</a></li><li><a href="#hitonosyougai_006--008">４　時を迎える方法</a></li><li><a href="#hitonosyougai_006--009">三　この時の途方もない価値</a></li><li><a href="#hitonosyougai_006--010">四　現在と一日</a></li><li><a href="#hitonosyougai_006--011">１　現在が重要である</a></li><li><a href="#hitonosyougai_006--012">２　その日一日が重要である</a></li><li><a href="#hitonosyougai_006--013">３　瞬間を守れ</a></li><li><a href="#hitonosyougai_006--014">第三節　望ましい青年の生き方</a></li><li><a href="#hitonosyougai_006--015">一　出世よりみ旨が重要</a></li><li><a href="#hitonosyougai_006--016">二　成功の道</a></li><li><a href="#hitonosyougai_006--017">１　成功に対する理解</a></li><li><a href="#hitonosyougai_006--018">２　先生の成功の秘訣</a></li><li><a href="#hitonosyougai_006--019">３　勝利の秘訣</a></li><li><a href="#hitonosyougai_006--020">４　成功の前には試練がある</a></li><li><a href="#hitonosyougai_006--021">５　成功できない主な原因</a></li><li><a href="#hitonosyougai_006--022">三　偉大になる道</a></li><li><a href="#hitonosyougai_006--023">１　人はだれでも立派になることを望む</a></li><li><a href="#hitonosyougai_006--024">２　歴史的人物になるには</a></li><li><a href="#hitonosyougai_006--025">イ）高い志を持って、深いことをすべき</a></li><li><a href="#hitonosyougai_006--026">ロ）決心を持続できなければ</a></li><li><a href="#hitonosyougai_006--027">ハ）受難の道を自ら求めよ</a></li><li><a href="#hitonosyougai_006--028">ニ）第三の力を補強せよ</a></li><li><a href="#hitonosyougai_006--029">３　偉大なことは知らずのうちになす</a></li></ul></details></li><li><details><summary><a href="#hitonosyougai_007">第四章 模範的生活</a></summary><ul><li><a href="#hitonosyougai_007--001">人の生涯</a></li><li><a href="#hitonosyougai_007--002">第四章　模範的生活</a></li><li><a href="#hitonosyougai_007--003">第一節　生活の再発見</a></li><li><a href="#hitonosyougai_007--004">一　どのように生活すべきか</a></li><li><a href="#hitonosyougai_007--005">二　私たちが持つべき生活意識</a></li><li><a href="#hitonosyougai_007--006">三　体質化されるべき生活方式</a></li><li><a href="#hitonosyougai_007--007">１　神様を中心とした生活</a></li><li><a href="#hitonosyougai_007--008">２　真の父母を中心とした生活</a></li><li><a href="#hitonosyougai_007--009">３　善を中心とした生活</a></li><li><a href="#hitonosyougai_007--010">４　一つの目的に一致した生活</a></li><li><a href="#hitonosyougai_007--011">第二節　人倫道徳と礼</a></li><li><a href="#hitonosyougai_007--012">一　宇宙には規範がある</a></li><li><a href="#hitonosyougai_007--013">二　人間が貴いのは人倫道徳があるゆえに</a></li><li><a href="#hitonosyougai_007--014">三　三綱五倫と礼</a></li><li><a href="#hitonosyougai_007--015">四　東方礼儀之国</a></li><li><a href="#hitonosyougai_007--016">第三節　成約時代と侍る生活</a></li><li><a href="#hitonosyougai_007--017">一　成約時代とは、すなわち侍義時代</a></li><li><a href="#hitonosyougai_007--018">１　成約時代とは何か</a></li><li><a href="#hitonosyougai_007--019">２　成約時代とは愛の時代である</a></li><li><a href="#hitonosyougai_007--020">３　侍ることで救いを受ける時代</a></li><li><a href="#hitonosyougai_007--021">二　侍る生活とは</a></li><li><a href="#hitonosyougai_007--022">１　侍る心構え</a></li><li><a href="#hitonosyougai_007--023">２　侍りの生活態度</a></li><li><a href="#hitonosyougai_007--024">三　天国というものは、心情で侍った者が行く所</a></li><li><a href="#hitonosyougai_007--025">四　侍る生活の事例</a></li><li><a href="#hitonosyougai_007--026">１　生活の事例</a></li><li><a href="#hitonosyougai_007--027">２　お写真を持ち歩きなさい</a></li></ul></details></li><li><details><summary><a href="#hitonosyougai_008">第四節 対人、対言、対物関係</a></summary><ul><li><a href="#hitonosyougai_008--001">人の生涯</a></li><li><a href="#hitonosyougai_008--002">第四節　対人、対言、対物関係</a></li><li><a href="#hitonosyougai_008--003">一　対人関係</a></li><li><a href="#hitonosyougai_008--004">１　人に対する方法</a></li><li><a href="#hitonosyougai_008--005">イ）こなすべき人間関係</a></li><li><a href="#hitonosyougai_008--006">ロ）人は三つの部類に分けられる</a></li><li><a href="#hitonosyougai_008--007">ハ）先代の因縁圏にいる私たち</a></li><li><a href="#hitonosyougai_008--008">ニ）良い人とは</a></li><li><a href="#hitonosyougai_008--009">２　望ましい人間関係</a></li><li><a href="#hitonosyougai_008--010">イ）愛の人間関係</a></li><li><a href="#hitonosyougai_008--011">ロ）対人関係の核心的要素</a></li><li><a href="#hitonosyougai_008--012">３　私たちは信徒ではなく食口</a></li><li><a href="#hitonosyougai_008--013">イ）食口という言葉の成り立ち</a></li><li><a href="#hitonosyougai_008--014">ロ）因縁があって出会った私たち</a></li><li><a href="#hitonosyougai_008--015">ハ）食口同士の留意事項</a></li><li><a href="#hitonosyougai_008--016">４　万民を愛さなければならない理由</a></li><li><a href="#hitonosyougai_008--017">イ）人を愛さなければならない理由</a></li><li><a href="#hitonosyougai_008--018">ロ）人をどの程度愛すべきか</a></li><li><a href="#hitonosyougai_008--019">二　対言関係</a></li><li><a href="#hitonosyougai_008--020">１　言葉の重要性</a></li><li><a href="#hitonosyougai_008--021">２　愛が込められた言葉</a></li><li><a href="#hitonosyougai_008--022">３　言葉と行動</a></li><li><a href="#hitonosyougai_008--023">４　一言の言葉による被害</a></li><li><a href="#hitonosyougai_008--024">５　話を聞く姿勢</a></li><li><a href="#hitonosyougai_008--025">三　対物関係</a></li><li><a href="#hitonosyougai_008--026">１　日常生活における対物関係</a></li><li><a href="#hitonosyougai_008--027">２　万物の真の主人</a></li><li><a href="#hitonosyougai_008--028">３　対物関係における基本姿勢</a></li><li><a href="#hitonosyougai_008--029">４　先生の万物を愛する境地</a></li><li><a href="#hitonosyougai_008--030">四　仕事（使命）に対する法</a></li><li><a href="#hitonosyougai_008--031">１　仕事に対する基本姿勢</a></li><li><a href="#hitonosyougai_008--032">２　先生の仕事に対する姿勢</a></li></ul></details></li><li><details><summary><a href="#hitonosyougai_009">第五節 模範生活の実際</a></summary><ul><li><a href="#hitonosyougai_009--001">人の生涯</a></li><li><a href="#hitonosyougai_009--002">第五節　模範生活の実際</a></li><li><a href="#hitonosyougai_009--003">一　生活の模範</a></li><li><a href="#hitonosyougai_009--004">１　主食</a></li><li><a href="#hitonosyougai_009--005">２　副食</a></li><li><a href="#hitonosyougai_009--006">３　飲料水</a></li><li><a href="#hitonosyougai_009--007">４　環境改善</a></li><li><a href="#hitonosyougai_009--008">５　住居生活問題</a></li><li><a href="#hitonosyougai_009--009">イ）電気</a></li><li><a href="#hitonosyougai_009--010">ロ）水道</a></li><li><a href="#hitonosyougai_009--011">ハ）電話</a></li><li><a href="#hitonosyougai_009--012">ニ）家具</a></li><li><a href="#hitonosyougai_009--013">ホ）備品</a></li><li><a href="#hitonosyougai_009--014">ヘ）美化</a></li><li><a href="#hitonosyougai_009--015">６　衣類</a></li><li><a href="#hitonosyougai_009--016">イ）服の着方、着用法</a></li><li><a href="#hitonosyougai_009--017">ロ）服の形</a></li><li><a href="#hitonosyougai_009--018">ハ）端正</a></li><li><a href="#hitonosyougai_009--019">ニ）色の調和</a></li><li><a href="#hitonosyougai_009--020">ホ）ネクタイ</a></li><li><a href="#hitonosyougai_009--021">ヘ）靴</a></li><li><a href="#hitonosyougai_009--022">ト）整理整頓</a></li><li><a href="#hitonosyougai_009--023">７　保管</a></li><li><a href="#hitonosyougai_009--024">８　体の端正と品行</a></li><li><a href="#hitonosyougai_009--025">イ）頭</a></li><li><a href="#hitonosyougai_009--026">ロ）顔</a></li><li><a href="#hitonosyougai_009--027">ハ）手の爪と足の爪</a></li><li><a href="#hitonosyougai_009--028">ニ）歩く姿勢</a></li><li><a href="#hitonosyougai_009--029">ホ）座る姿勢</a></li><li><a href="#hitonosyougai_009--030">ヘ）言葉</a></li><li><a href="#hitonosyougai_009--031">ト）寝ること</a></li><li><a href="#hitonosyougai_009--032">チ）健康</a></li><li><a href="#hitonosyougai_009--033">二　教会生活</a></li><li><a href="#hitonosyougai_009--034">１　祈祷の生活</a></li><li><a href="#hitonosyougai_009--035">２　集会</a></li><li><a href="#hitonosyougai_009--036">３　常に学びなさい</a></li><li><a href="#hitonosyougai_009--037">４　伝道</a></li><li><a href="#hitonosyougai_009--038">５　奉仕</a></li><li><a href="#hitonosyougai_009--039">６　蕩減の道を行くべきである</a></li><li><a href="#hitonosyougai_009--040">７　和睦</a></li><li><a href="#hitonosyougai_009--041">８　体験生活</a></li><li><a href="#hitonosyougai_009--042">９　霊界と現実</a></li><li><a href="#hitonosyougai_009--043">三　対社会生活</a></li><li><a href="#hitonosyougai_009--044">１　時間</a></li><li><a href="#hitonosyougai_009--045">２　尊敬と交流</a></li><li><a href="#hitonosyougai_009--046">３　外交と発展</a></li><li><a href="#hitonosyougai_009--047">４　職業と姿勢</a></li><li><a href="#hitonosyougai_009--048">５　主従関係</a></li><li><a href="#hitonosyougai_009--049">６　職場と私</a></li><li><a href="#hitonosyougai_009--050">７　話すこと、行い</a></li></ul></details></li></ol></details>
-<section class="chapter" id="hitonosyougai_001"><h2 class="chapter-title">第一章 人の生涯</h2><div class="container">
+<section class="chapter" id="hitonosyougai_001"><h2 class="chapter-title">第一章 人の生涯</h2>
+<div class="container">
 
 
 
@@ -298,8 +302,8 @@ img { max-width:100%; height:auto; }
 
 
 
-
-<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="hitonosyougai_002"><h2 class="chapter-title">第三節 人生と時</h2><div class="container">
+<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="hitonosyougai_002"><h2 class="chapter-title">第三節 人生と時</h2>
+<div class="container">
 
 
 
@@ -492,8 +496,8 @@ img { max-width:100%; height:auto; }
 
 
 
-
-<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="hitonosyougai_003"><h2 class="chapter-title">第二章・私・と真なる人の道</h2><div class="container">
+<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="hitonosyougai_003"><h2 class="chapter-title">第二章・私・と真なる人の道</h2>
+<div class="container">
 
 
 
@@ -617,7 +621,7 @@ img { max-width:100%; height:auto; }
 <br/>
 　ですから、心は目に見えない神を好みます。心は相対することのできる対象に出会うまでは喜ぶことができません。今まで人間は体が喜ぶことのできる相対に出会おうと、享楽などにふけりながら、一度しかない花のような青春時代を何もせずに送って良いものかと、体本位の血気旺盛な青春時代を誇っていますが、そういうものは長続きせず、終わってしまうのです。私たちが一生を最後まで生きてみれば、その行く末を見ることができます。<br/>
 <br/>
-　享楽の道はどんなに行っても虚しいのです。ですが、心が願う世界の喜びというものは、すべてやってみることができるかといえば、それはやってみる機会もないし、やってみる能力もないのです。では、それは存在しないのか？　存在するのです。こういうことを知ったために、知恵深い人たち、真なる人の道を行こうとする人たちは、そうした目に見えない心の相対を求めてさまようのです。この宇宙を創造した神が存在するとすれば、それは天宙の中心であり、絶対的な方です。私たちは「神は私の心と相対なさる。」」このように主張せざるをえません。<br/>
+　享楽の道はどんなに行っても虚しいのです。ですが、心が願う世界の喜びというものは、すべてやってみることができるかといえば、それはやってみる機会もないし、やってみる能力もないのです。では、それは存在しないのか？　存在するのです。こういうことを知ったために、知恵深い人たち、真なる人の道を行こうとする人たちは、そうした目に見えない心の相対を求めてさまようのです。この宇宙を創造した神が存在するとすれば、それは天宙の中心であり、絶対的な方です。私たちは「神は私の心と相対なさる。」このように主張せざるをえません。<br/>
 <br/>
 　それゆえ、主張するその内容を個人的なこととしてのみならず、世界性を帯びたこととして体系化させ、過去、現在、未来を超越して、人類の新しい希望として登場することのできる、一つの思想的なものとしようとすること、即ち、神を中心とした新しい思想的な体制を整えてみようというのが、人類の心の願いです。その心が願う世界は、現在の社会組織のような形態の世界ではありません。<br/>
 <br/>
@@ -807,8 +811,8 @@ img { max-width:100%; height:auto; }
 
 
 
-
-<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="hitonosyougai_004"><h2 class="chapter-title">第三節 真なる人の行くべき道</h2><div class="container">
+<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="hitonosyougai_004"><h2 class="chapter-title">第三節 真なる人の行くべき道</h2>
+<div class="container">
 
 
 
@@ -1152,8 +1156,8 @@ img { max-width:100%; height:auto; }
 
 
 
-
-<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="hitonosyougai_005"><h2 class="chapter-title">第三章 望ましい青年期</h2><div class="container">
+<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="hitonosyougai_005"><h2 class="chapter-title">第三章 望ましい青年期</h2>
+<div class="container">
 
 
 
@@ -1559,8 +1563,8 @@ img { max-width:100%; height:auto; }
 
 
 
-
-<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="hitonosyougai_006"><h2 class="chapter-title">第二節 青年とタイミング</h2><div class="container">
+<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="hitonosyougai_006"><h2 class="chapter-title">第二節 青年とタイミング</h2>
+<div class="container">
 
 
 
@@ -1919,8 +1923,8 @@ img { max-width:100%; height:auto; }
 
 
 
-
-<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="hitonosyougai_007"><h2 class="chapter-title">第四章 模範的生活</h2><div class="container">
+<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="hitonosyougai_007"><h2 class="chapter-title">第四章 模範的生活</h2>
+<div class="container">
 
 
 
@@ -2281,8 +2285,8 @@ img { max-width:100%; height:auto; }
 
 
 
-
-<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="hitonosyougai_008"><h2 class="chapter-title">第四節 対人、対言、対物関係</h2><div class="container">
+<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="hitonosyougai_008"><h2 class="chapter-title">第四節 対人、対言、対物関係</h2>
+<div class="container">
 
 
 
@@ -2676,8 +2680,8 @@ img { max-width:100%; height:auto; }
 
 
 
-
-<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="hitonosyougai_009"><h2 class="chapter-title">第五節 模範生活の実際</h2><div class="container">
+<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="hitonosyougai_009"><h2 class="chapter-title">第五節 模範生活の実際</h2>
+<div class="container">
 
 
 
@@ -3097,7 +3101,6 @@ img { max-width:100%; height:auto; }
 <br/>
 </blockquote>
 </div>
-
 
 
 
