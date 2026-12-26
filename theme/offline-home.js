@@ -32,9 +32,11 @@
         }
         have = s;
     }
+    function isTaiyaku(b) { return b.indexOf('taiyaku/') === 0; }
     function missing(b) { return man.books[b].filter(function (p) { return !have.has(key(href(p))); }); }
     function state(b) {
-        var html = man.books[b].filter(function (p) { return /\.html$/.test(p); });
+        // 対訳は1枚のページが data/*.js を読む作りなので、ページではなくファイルの数で見せる
+        var html = isTaiyaku(b) ? man.books[b] : man.books[b].filter(function (p) { return /\.html$/.test(p); });
         var got = html.filter(function (p) { return have.has(key(href(p))); }).length;
         return { full: !missing(b).length, got: got, total: html.length };
     }
@@ -50,7 +52,7 @@
                 rest += man.info[b].bytes;
                 if (r[b] && !s.got) { delete r[b]; changed = true; }
             }
-            row.st.textContent = s.full ? '✓ 保存済み' : s.got ? '一部だけ ' + s.got + '／' + s.total + 'ページ' : '未保存';
+            row.st.textContent = s.full ? '✓ 保存済み' : s.got ? '一部だけ ' + s.got + '／' + s.total + (isTaiyaku(b) ? '件' : 'ページ') : '未保存';
             row.li.className = s.full ? 'full' : s.got ? 'part' : 'none';
             row.btn.textContent = s.full ? '消す' : '保存';
             row.btn.setAttribute('aria-label', man.info[b].title + (s.full ? 'の保存を消す' : 'を保存'));

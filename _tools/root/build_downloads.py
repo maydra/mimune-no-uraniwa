@@ -471,7 +471,7 @@ def targets():
                 yield sub, f'bible/{sub.name}', bible.get(rel(sub), sub.name)
             continue
         # 1ページだけの本（seikonmondou）と対訳ビューア（taiyaku）は対象外
-        if book == 'taiyaku' or not (d / 'index.html').exists():
+        if book.startswith('taiyaku/') or not (d / 'index.html').exists():
             continue
         index = read(d / 'index.html')
         own = clean_title(index.title.get_text()) if index.title else ''
