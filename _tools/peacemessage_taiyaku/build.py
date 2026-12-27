@@ -317,19 +317,19 @@ def patch_viewer(src, with_en=False):
          '        + `Passages left out of the Japanese edition are filled with unofficial translations from the Korean (hide them with the Unofficial button). `\n'
          '        + `Notes marked ※ point out where the Japanese edition changes the content, and sentences found only in the Japanese edition.`,'),
         ('wMoved: "⇄印の英語は、対訳のため翻訳版の掲載順から移動してあります",',
-         'wMoved: "⇄印の訳文は、韓国語の順に合わせるため、訳書（日本語版）の順番から移動してあります",\n      wNoEn: "この講演の英語版は見つかっていません（英語の欄は空です）",\n      wFullAi: "この講演の英語版は見つかっていません（英語の欄は全部、韓国語からの非公式の AI 訳です）",'),
+         'wMoved: "⇄印の訳文は、韓国語の順に合わせるため、訳書（日本語版）の順番から移動してあります",\n      wNoEn: "この講演の英語版は見つかっていません（英語の欄は空です）",\n      wFullAi: "この講演の英語版は見つかっていません（英語の欄は全部、韓国語からの非公式訳です）",'),
         ('mvTitle: "対訳のため、翻訳版に掲載されていた順番から移動してあります",',
          'mvTitle: "韓国語の順に合わせるため、訳書の順番から移動してあります",\n'
          '      joTag: "日本語版のみの文（点線）", joT: "点線の文は、その欄の訳書（日本語版）にだけあり、韓国語の原文にはありません",\n'
          '      aiSegTag: "色付きの所は非公式訳", aiSegT: "色付きの所は、訳書で省かれていた語句を韓国語から訳した非公式訳です（「非公式訳」ボタンで消せます）",'),
         ('wMoved: "⇄ 표시가 붙은 영어는 대역을 맞추기 위해 번역판의 실린 순서에서 옮긴 것입니다",',
-         'wMoved: "⇄ 표시가 붙은 번역문은 한국어 순서에 맞추기 위해 번역판(일본어판)의 순서에서 옮긴 것입니다",\n      wNoEn: "이 강연의 영어판은 찾지 못했습니다 (영어 칸은 비어 있습니다)",\n      wFullAi: "이 강연의 영어판은 찾지 못했습니다 (영어 칸은 모두 한국어에서 옮긴 비공식 AI 번역입니다)",'),
+         'wMoved: "⇄ 표시가 붙은 번역문은 한국어 순서에 맞추기 위해 번역판(일본어판)의 순서에서 옮긴 것입니다",\n      wNoEn: "이 강연의 영어판은 찾지 못했습니다 (영어 칸은 비어 있습니다)",\n      wFullAi: "이 강연의 영어판은 찾지 못했습니다 (영어 칸은 모두 한국어에서 옮긴 비공식 번역입니다)",'),
         ('mvTitle: "대역을 맞추기 위해, 번역판에 실려 있던 순서에서 옮겼습니다",',
          'mvTitle: "한국어 순서에 맞추기 위해 번역판의 순서에서 옮겼습니다",\n'
          '      joTag: "일본어판에만 있는 문장 (점선)", joT: "점선 문장은 그 칸의 번역판(일본어판)에만 있고 한국어 원문에는 없습니다",\n'
          '      aiSegTag: "색 바탕은 비공식 번역", aiSegT: "색 바탕 부분은 번역판에서 생략된 어구를 한국어에서 옮긴 비공식 번역입니다 (「비공식 번역」 버튼으로 숨길 수 있습니다)",'),
         ('wMoved: "English cells marked ⇄ were moved out of the order of the translated post so that they line up",',
-         'wMoved: "Translation cells marked ⇄ were moved out of the order of the Japanese edition to follow the Korean",\n      wNoEn: "No English edition of this speech has been found (the English column is empty)",\n      wFullAi: "No English edition of this speech has been found (the whole English column is an unofficial AI translation from Korean)",'),
+         'wMoved: "Translation cells marked ⇄ were moved out of the order of the Japanese edition to follow the Korean",\n      wNoEn: "No English edition of this speech has been found (the English column is empty)",\n      wFullAi: "No English edition of this speech has been found (the whole English column is an unofficial translation from Korean)",'),
         ('mvTitle: "Moved out of the order in which it appeared in the translated post, so that it lines up",',
          'mvTitle: "Moved out of the order of the translated edition to follow the Korean",\n'
          '      joTag: "Japanese edition only (dotted)", joT: "Dotted sentences appear only in the translated edition of that column (Japanese), not in the Korean original",\n'

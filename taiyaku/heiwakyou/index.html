@@ -382,7 +382,7 @@ document.addEventListener("DOMContentLoaded", () => {
       wAisec: (l) => `${l}版はこの節が投稿されていません。${l}の欄は全文が韓国語からの非公式訳です（「非公式訳」ボタンで消せます）`,
       wMoved: "⇄印の訳文は、韓国語の順に合わせるため、訳書（日本語版）の順番から移動してあります",
       wNoEn: "この講演の英語版は見つかっていません（英語の欄は空です）",
-      wFullAi: "この講演の英語版は見つかっていません（英語の欄は全部、韓国語からの非公式の AI 訳です）",
+      wFullAi: "この講演の英語版は見つかっていません（英語の欄は全部、韓国語からの非公式訳です）",
       spanTag: () => "",
       // ⚠ の一式は英語で出す（briefBox）。ここに w* の文字列は置かない
       mvTag: "⇄ 順番移動",
@@ -431,7 +431,7 @@ document.addEventListener("DOMContentLoaded", () => {
       wAisec: (l) => `${l}판에는 이 절이 올라와 있지 않습니다. ${l} 칸은 전문이 한국어에서 옮긴 비공식 번역입니다 (「비공식 번역」 단추로 숨길 수 있습니다)`,
       wMoved: "⇄ 표시가 붙은 번역문은 한국어 순서에 맞추기 위해 번역판(일본어판)의 순서에서 옮긴 것입니다",
       wNoEn: "이 강연의 영어판은 찾지 못했습니다 (영어 칸은 비어 있습니다)",
-      wFullAi: "이 강연의 영어판은 찾지 못했습니다 (영어 칸은 모두 한국어에서 옮긴 비공식 AI 번역입니다)",
+      wFullAi: "이 강연의 영어판은 찾지 못했습니다 (영어 칸은 모두 한국어에서 옮긴 비공식 번역입니다)",
       spanTag: () => "",
       // ⚠ の一式は英語で出す（briefBox）。ここに w* の文字列は置かない
       mvTag: "⇄ 순서 이동",
@@ -480,7 +480,7 @@ document.addEventListener("DOMContentLoaded", () => {
       wAisec: (l) => `This section was never posted in ${l}. The whole ${l} column is an unofficial translation from the Korean (hide it with the "Unofficial" button)`,
       wMoved: "Translation cells marked ⇄ were moved out of the order of the Japanese edition to follow the Korean",
       wNoEn: "No English edition of this speech has been found (the English column is empty)",
-      wFullAi: "No English edition of this speech has been found (the whole English column is an unofficial AI translation from Korean)",
+      wFullAi: "No English edition of this speech has been found (the whole English column is an unofficial translation from Korean)",
       spanTag: () => "",
       wTag: "⚠ shorter than the original",
       wTagT: "Show the Korean sentences that the English leaves out",
@@ -712,7 +712,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   // 段落 a〜b-1 の本文。出している言語ごとにまとめる（韓国語を全部 → 日本語を全部 → 英語を全部）。
   // 区切りの手本の WF1u（Daum の手並べ連載）が、1回ぶんをこの順で載せている。
-  // 隠している参考訳（AI訳）は入れない。出しているときは、続く参考訳の頭に一度だけ札を付ける
+  // 隠している非公式訳は入れない。出しているときは、続く参考訳の頭に一度だけ札を付ける
   function textOf(s, langs, a, b, withTitle) {
     return langs.map((L) => {
       const out = withTitle && s.titles[L.id] ? [s.titles[L.id]] : [];

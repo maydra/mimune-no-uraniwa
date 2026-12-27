@@ -704,7 +704,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   // 段落 a〜b-1 の本文。出している言語ごとにまとめる（韓国語を全部 → 日本語を全部 → 英語を全部）。
   // 区切りの手本の WF1u（Daum の手並べ連載）が、1回ぶんをこの順で載せている。
-  // 隠している参考訳（AI訳）は入れない。出しているときは、続く参考訳の頭に一度だけ札を付ける
+  // 隠している非公式訳は入れない。出しているときは、続く参考訳の頭に一度だけ札を付ける
   function textOf(s, langs, a, b, withTitle) {
     return langs.map((L) => {
       const out = withTitle && s.titles[L.id] ? [s.titles[L.id]] : [];
