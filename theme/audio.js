@@ -30,13 +30,19 @@
         if (window.caches) for (var j = 0; j < list.length && voice === v; j++) await ready(url(j)).catch(function () { });
     }
     async function saved(i, v) { return window.caches ? (await (await caches.open(CACHE)).match(url(i, v))) : null; }
+    // いまの声が端末に無く、ほかの声なら保存してあるとき、その声にかえる。いつもの声（audio.voice）は書きかえない
+    function useSaved(i) {
+        if (blobs[url(i)]) return '';
+        var s = voices.filter(function (v) { return blobs[url(i, v.id)]; })[0]; if (!s) return '';
+        voice = s.id; $('select').value = voice; return '電波がないので、保存してある「' + s.name + '」で再生します。';
+    }
     async function play(i, still) {
-        var my = ++turn; cur = i; ui.hidden = false; document.body.classList.add('listening');
-        $('.nm').textContent = list[i].title; $('.msg').textContent = '';
+        var say = navigator.onLine === false ? useSaved(i) : '', my = ++turn; cur = i; ui.hidden = false; document.body.classList.add('listening');
+        $('.nm').textContent = list[i].title; $('.msg').textContent = say;
         // 押した瞬間に鳴らし始める（iPhone は、待ってから play すると止められる）。保存済みは先に blob にしてある
         a.src = blobs[url(i)] || url(i); a.playbackRate = +get('audio.rate', '1'); a.defaultPlaybackRate = a.playbackRate;
         var at = +get(posKey(i), '0'); $('.c').textContent = fmt(at > 5 ? at : 0); $('.d').textContent = fmt(rec(i).s); if (at > 5) a.addEventListener('loadedmetadata', function () { if (my === turn && at < a.duration - 10) a.currentTime = at; }, { once: true });
-        if (!still) a.play().catch(function (e) { if (my === turn && e.name !== 'AbortError') $('.msg').textContent = '再生できませんでした。電波のない所では、先に「端末に保存」した音声だけ聴けます。'; });
+        if (!still) a.play().catch(function (e) { if (my !== turn || e.name === 'AbortError') return; var t = useSaved(i); if (t) { play(i); $('.msg').textContent = t; return; } $('.msg').textContent = '再生できませんでした。電波のない所では、先に「端末に保存」した音声だけ聴けます。'; });
         if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: list[i].title, artist: book, album: 'み旨の裏庭', artwork: [{ src: new URL('favicon.png', root).href }] });
         mark();
     }
@@ -93,9 +99,11 @@
         if (window.caches) {   // 作り直す前の音声が端末に残っていたら消す
             var c = await caches.open(CACHE), now = [], keys = await c.keys();
             list.forEach(function (x, i) { voices.forEach(function (v) { now.push(url(i, v.id)); }); });
+            var got = keys.map(function (x) { return x.url; });
+            var spare = function (i) { if (got.indexOf(url(i)) >= 0) return ''; var s = voices.filter(function (v) { return got.indexOf(url(i, v.id)) >= 0; })[0]; return s ? url(i, s.id) : ''; };      // いまの声が端末に無い所の、代わりの声
             for (var k = 0; k < keys.length; k++) {
                 var u = keys[k].url;
-                if (now.indexOf(u) >= 0) { if (list.some(function (x, i) { return url(i) === u; })) await ready(u, c); }
+                if (now.indexOf(u) >= 0) { if (list.some(function (x, i) { return url(i) === u || spare(i) === u; })) await ready(u, c); }
                 else if (now.some(function (n) { return n.split('?')[0] === u.split('?')[0]; })) c.delete(u);
             }
         }

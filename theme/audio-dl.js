@@ -48,6 +48,7 @@
         }
         await Promise.all([worker(), worker(), worker()]);
         busy = false; $('.prog').hidden = true; await scan(); render();
+        try { var full = order.filter(function (v) { return !left(v).length; }); if (!localStorage.getItem('audio.voice') && full.length && full.indexOf(order[0]) < 0) localStorage.setItem('audio.voice', full[0]); } catch (e) { }      // 声を選んだことがなければ、保存した声をいつもの声にする
         var t = document.getElementById('offline-save-btn'), reg = {}; try { reg = JSON.parse(localStorage.getItem('mimune.offline.books') || '{}'); } catch (e) { }
         if (!bad && !stop && t && !reg[folder]) { t.hidden = false; t.click(); }
         $('.msg').textContent = bad || (stop ? '止めました。もう一度押すと続きから保存します。' : '保存しました。電波のない所でも、本文のページの「このページを聴く」から聴けます。');
