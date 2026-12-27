@@ -73,6 +73,7 @@ shared += ['theme/reader.js', 'theme/gacha.js', 'data/gacha.json']  # 本ごと�
 shared += ['theme/app-back.js']  # アプリで開いたときの左下の「←」（2026-11-30）
 
 shared += ['taiyaku/marks.js']  # 対訳7冊が読む。1冊を消してもほかの対訳が使うので、本の側には入れない
+shared += ['theme/audio.js', 'theme/audio.css', 'theme/audio-map.json']  # 「このページを聴く」（2026-12-27）。音声そのものは audio.js が別に保存する
 shared += ['theme/offline-status.js']  # 「オフラインで表示中」の帯（2026-12-25）
 
 # ホームの「オフラインで読む」の一覧（theme/offline-home.js）: 本の名前と大きさ。ホームに並んでいる順。

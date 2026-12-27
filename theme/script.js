@@ -273,5 +273,12 @@
             s.defer = true;
             document.head.appendChild(s);
         });
+        // 「このページを聴く」（音声のある本だけ。本を足したらここに名前を足す）
+        var here = decodeURIComponent(location.pathname).slice(new URL('..', me.src).pathname.length);
+        if (['syuku_&_risoutengoku'].indexOf(here.split('/')[0]) >= 0) {
+            var a = document.createElement('script');
+            a.src = new URL('audio.js', me.src).href;
+            document.head.appendChild(a);
+        }
     } catch (e) { }
 })();
