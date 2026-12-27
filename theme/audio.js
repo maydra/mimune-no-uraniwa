@@ -1,6 +1,7 @@
 /* theme/audio.js — 小見出しごとに み言を聴く（VOICEVOX Nemo で作った音声。置き場所は Cloudflare R2、_tools/audio/）。
  * script.js が、音声のある本のページでだけ読む。どのページに何があるかは audio-map.json。
  * 音声のあるページだけ、パンくずを開いた引き出しの一番下に「🎧 このページを聴く」を出す（本文には何も出さない）。いま読んでいる小見出しから始まる。
+ * パンくずの出ない短いページだけは、本文のいちばん下に出す。
  *画面を消しても続き、ロック画面から操作できる。
  * 「端末に保存」は Cache Storage（mimune-audio-v1）。オフラインではそこから鳴らす。 */
 (function () {
@@ -16,11 +17,17 @@
     function rec(i, v) { return list[i].v[v || voice]; }      // {f: ファイル, s: 秒, a: 段落の始まる秒, k: 版}
     function url(i, v) { var x = rec(i, v); return new URL(x.f + '?v=' + x.k, root).href; }
     function posKey(i, v) { return 'audio.at.' + rec(i, v).f; }
-    function change(v) {      // 声をかえる。同じ段落の、同じくらいの所から続ける
+    async function ready(u, c) {      // 端末に保存した分を、すぐ鳴らせる形にする
+        if (blobs[u]) return; c = c || await caches.open(CACHE); var r = await c.match(u); if (r) blobs[u] = URL.createObjectURL(await r.blob());
+    }
+    async function change(v) {      // 声をかえる。同じ段落の、同じくらいの所から続ける
         var i = cur, o = rec(i), n = rec(i, v), t = a.currentTime, k = 0, was = !a.paused;
         while (k + 1 < o.a.length && o.a[k + 1] <= t) k++;
         var oe = o.a[k + 1] || o.s, ne = n.a[k + 1] || n.s, at = n.a[k] + (t - o.a[k]) / Math.max(.1, oe - o.a[k]) * (ne - n.a[k]);
-        voice = v; set('audio.voice', v); set(posKey(i), Math.floor(at)); play(i, !was);
+        voice = v; set('audio.voice', v); if (window.caches) await ready(url(i)).catch(function () { });
+        if (voice !== v || cur !== i) return;
+        set(posKey(i), Math.floor(at)); play(i, !was);
+        if (window.caches) for (var j = 0; j < list.length && voice === v; j++) await ready(url(j)).catch(function () { });
     }
     async function saved(i, v) { return window.caches ? (await (await caches.open(CACHE)).match(url(i, v))) : null; }
     async function play(i, still) {
@@ -72,20 +79,23 @@
         function here() {   // 画面の上の端までに出てきた、いちばん後ろの小見出し
             var n = 0; list.forEach(function (x, i) { var h = document.getElementById(x.id); if (h && h.getBoundingClientRect().top < innerHeight * .4) n = i; }); return n;
         }
-        function put() {
-            var p = document.querySelector('#reader-drawer .panel'); if (!p) return false;
+        function put(end) {
+            var p = document.querySelector('#reader-drawer .panel'), v = document.querySelector('#reader-drawer .veil'); if (!p && !end) return false;
             var b = document.createElement('button'), m = mins(list.reduce(function (n, x, i) { return n + rec(i).s; }, 0));
             b.type = 'button'; b.className = 'listen'; b.textContent = '🎧 このページを聴く（' + m + '）';
-            b.onclick = function () { play(here()); document.querySelector('#reader-drawer .veil').click(); };
-            p.appendChild(b); return true;
+            b.onclick = function () { play(here()); if (v) v.click(); };
+            if (p) { p.appendChild(b); return true; }
+            var box = document.querySelector('.typo-box'); b.className = 'listen listen-end';      // 短くてパンくずの出ないページは、本文のいちばん下に置く
+            if (box) box.parentNode.insertBefore(b, box); else (document.querySelector('.container,main') || document.body).appendChild(b);
+            return true;
         }
-        if (!put()) { var ob = new MutationObserver(function () { if (put()) ob.disconnect(); }); ob.observe(document.body, { childList: true }); }
+        if (!put()) { var done = 0, ob = new MutationObserver(function () { if (!done && put()) { done = 1; ob.disconnect(); } }), end = function () { if (!done) { done = 1; ob.disconnect(); put(true); } }; ob.observe(document.body, { childList: true }); addEventListener('load', function () { setTimeout(end, 300); }); if (document.readyState === 'complete') setTimeout(end, 300); }
         if (window.caches) {   // 作り直す前の音声が端末に残っていたら消す
             var c = await caches.open(CACHE), now = [], keys = await c.keys();
             list.forEach(function (x, i) { voices.forEach(function (v) { now.push(url(i, v.id)); }); });
             for (var k = 0; k < keys.length; k++) {
                 var u = keys[k].url;
-                if (now.indexOf(u) >= 0) blobs[u] = URL.createObjectURL(await (await c.match(u)).blob());
+                if (now.indexOf(u) >= 0) { if (list.some(function (x, i) { return url(i) === u; })) await ready(u, c); }
                 else if (now.some(function (n) { return n.split('?')[0] === u.split('?')[0]; })) c.delete(u);
             }
         }
