@@ -63,7 +63,7 @@
   "logo": "https://maydra.github.io/mimune-no-uraniwa/favicon.png"
 }
 </script>
-    <link rel="stylesheet" href="theme/home.css?v=202612251">
+    <link rel="stylesheet" href="theme/home.css?v=202612272">
     <link rel="stylesheet" href="theme/style.css?v=202610282236">
 </head>
 
@@ -78,6 +78,7 @@
                 <div class="updates-panel" id="updates-panel" hidden>
                     <div class="updates-title">更新情報</div>
                     <ul class="updates-list">
+                        <li><time datetime="2026-12-27">2026.12.27</time>この表紙の<a href="#pwa-card">「オフラインで読む」</a>からも、音声をまとめて保存できるようにしました。「🎧 音声も保存する」を押して、声と本を選んでください。</li>
                         <li><time datetime="2026-12-27">2026.12.27</time><a href="peacemessage/index.html">『平和神経』</a>を音声で聴けるようにしました。ページの上の「いまいる場所」を押して開いた一覧の、いちばん下に「🎧 このページを聴く」があります。目次の「🎧 音声を保存」で、電波のない所でも聴けます。</li>
                         <li><time datetime="2026-12-27">2026.12.27</time><a href="peacemessage/16.html">『平和神経』の平和メッセージ16</a>の誤植「切追した時点」を、「切迫した時点」に直しました。</li>
                         <li><time datetime="2026-12-27">2026.12.27</time><a href="privacy.html">「プライバシーについて」</a>のページを作りました。誤植の報告フォームは、メールアドレスの欄をなくしました。</li>
@@ -390,6 +391,9 @@
 <details id="offline-books"><summary>本ごとの保存状況を見る・1冊ずつ保存する</summary>
 <ul id="offline-list"></ul>
 </details>
+<details id="audio-books"><summary>🎧 音声も保存する（電波のない所で聴く）</summary>
+<p id="audio-wait" role="status" hidden></p>
+</details>
 <p class="offline-small">保存先は、いま開いているこのブラウザ（またはアプリ）の中です。iPhone では Safari とホーム画面のアプリで保存先が別なので、ふだん読むほうで保存してください。原理原本と韓日英の対訳は、一覧の最後にあります。辞典・聖歌は入りません。</p>
 </div>
 <p style="margin-bottom: 1.2rem; font-size: 1.15rem;">ホーム画面に追加すると、アプリのように開けます。</p><div class="search-links" style="justify-content: flex-start; margin-top: 0;">
@@ -419,7 +423,7 @@
 
 
     <script src="theme/script.js?v=202610282236" defer></script>
-    <script src="theme/offline-home.js?v=202612271" defer></script>
+    <script src="theme/offline-home.js?v=202612272" defer></script>
     <script>
         // パソコンでは本の一覧を全部開いたまま。スマホでは主要文献だけ開き、ほかは題を押して開く
         if (matchMedia('(min-width: 769px)').matches) {

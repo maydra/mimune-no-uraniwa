@@ -702,8 +702,8 @@ body.light-mode .worship-h {
 #offline-all { cursor: pointer; border-width: 1px; font-family: inherit; }
 #offline-all[hidden], #offline-note:empty { display: none; }
 #offline-box #offline-note { margin: .6rem 0 0; font-size: 1.05rem; }
-#offline-books { margin-top: 1rem; }
-#offline-books > summary { display: list-item; padding: .4rem 0; font-size: 1.05rem; cursor: pointer; pointer-events: auto; }
+#offline-books, #audio-books { margin-top: 1rem; }
+#offline-books > summary, #audio-books > summary { display: list-item; padding: .4rem 0; font-size: 1.05rem; cursor: pointer; pointer-events: auto; }
 #offline-list { list-style: none; margin: .4rem 0 0; padding: 0; max-height: 26rem; overflow-y: auto; }
 #offline-list li { display: flex; align-items: center; gap: .7rem; margin: 0; padding: .5rem .2rem; border-bottom: 1px solid rgba(128, 128, 128, .25); }
 #offline-list a { flex: 1; min-width: 0; font-size: 1.05rem; }
@@ -712,6 +712,6 @@ body.light-mode .worship-h {
 #offline-list button { flex: none; min-width: 3.8rem; padding: .35rem .7rem; font: inherit; font-size: .95rem; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: 99px; cursor: pointer; }
 #offline-list button:disabled { opacity: .35; cursor: default; }
 #offline-box .offline-small { margin: .9rem 0 0; font-size: .95rem; opacity: .8; }
-#offline-books > summary::before { content: '▶ '; font-size: .8em; }
-#offline-books[open] > summary::before { content: '▼ '; }
-#offline-books > summary { text-decoration: underline; }
+#offline-books > summary::before, #audio-books > summary::before { content: '▶ '; font-size: .8em; }
+#offline-books[open] > summary::before, #audio-books[open] > summary::before { content: '▼ '; }
+#offline-books > summary, #audio-books > summary { text-decoration: underline; }

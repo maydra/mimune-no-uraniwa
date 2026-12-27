@@ -133,6 +133,29 @@
         all.textContent = '■ 途中で止める';
     });
 
+    // 音声の欄（audio-dl.js）は、開いたときにだけ読み込む
+    var ab = $('audio-books'), aw = $('audio-wait');
+    function loadAudio() {
+        if (!ab.open || window.__audioDl) return;
+        aw.hidden = false; aw.textContent = '読み込んでいます…';
+        var s = document.createElement('script'); s.src = new URL('theme/audio-dl.js', root).href;
+        s.onerror = function () { ab.dispatchEvent(new Event('audiofail')); }; document.head.appendChild(s);
+    }
+    if (ab) {
+        ab.addEventListener('toggle', loadAudio);
+        ab.addEventListener('audiofail', function () { aw.hidden = false; aw.textContent = '読み込めませんでした。電波を確かめて、開き直してください。'; });
+        new MutationObserver(function () { if ($('audio-dl')) aw.hidden = true; }).observe(ab, { childList: true });
+    }
+    // 音声と一緒に本文も入れる。全部入ったら true
+    window.mimuneSaveBooks = async function (books) {
+        while (busy) await new Promise(function (ok) { setTimeout(ok, 500); });
+        if (!man) return false;
+        books = books.filter(function (b) { return man.books[b]; });
+        var need = books.filter(function (b) { return missing(b).length; });
+        if (need.length) await run(need);
+        return books.every(function (b) { return !missing(b).length; });
+    };
+
     function build() {
         order.forEach(function (b) {
             var li = document.createElement('li'), a = document.createElement('a'),
