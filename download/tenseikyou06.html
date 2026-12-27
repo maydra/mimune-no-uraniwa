@@ -32,6 +32,9 @@ h1,h2,h3,h4 { line-height:1.5; }
 rt { font-size:.5em; }
 blockquote { margin:0; }
 img { max-width:100%; height:auto; }
+figure { margin:1.2em 0; text-align:center; }
+figcaption { font-size:.85em; opacity:.75; }
+@media (prefers-color-scheme: dark) { .book-fig img, .fig img { filter:invert(1) contrast(1.15); mix-blend-mode:screen; } }
 .tools { position:fixed; right:.7rem; bottom:.7rem; display:flex; gap:.4rem; }
 .tools button, .tools a { font:inherit; font-size:.9rem; min-width:2.6rem; padding:.4rem .6rem;
   border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--fg);
@@ -41,7 +44,8 @@ img { max-width:100%; height:auto; }
 <h1 class="book-title">天聖經（増補版） 第六篇 真の万物</h1>
 <p class="book-note">み旨の裏庭 ｜ オフライン用の1ファイル版 ｜ <a href="https://maydra.github.io/mimune-no-uraniwa/tenseikyou06/index.html">サイトで開く</a></p>
 <details class="book-toc" open><summary>目次</summary><ol><li><details><summary><a href="#001">第一節 万物から学ぶ</a></summary><ul><li><a href="#001--001">第一章　万物創造とその意味</a></li><li><a href="#001--002">第一節　万物から学ぶ</a></li><li><a href="#001--003">自然は第一の経典</a></li><li><a href="#001--004">自然は人間のための教材</a></li></ul></details></li><li><details><summary><a href="#002">第二節 万物創造の意味</a></summary><ul><li><a href="#002--001">第一章　万物創造とその意味</a></li><li><a href="#002--002">第二節　万物創造の意味</a></li><li><a href="#002--003">被造世界創造の目的</a></li><li><a href="#002--004">絶対信仰と絶対愛で創造された被造世界</a></li><li><a href="#002--005">人間のための環境創造</a></li><li><a href="#002--006">二性性相に似た宇宙万物</a></li></ul></details></li><li><details><summary><a href="#003">第三節 自然探求と自然の教訓</a></summary><ul><li><a href="#003--001">第一章　万物創造とその意味</a></li><li><a href="#003--002">第三節　自然探求と自然の教訓</a></li><li><a href="#003--003">自然に没頭した幼少期</a></li><li><a href="#003--004">自然から学ぶ真の愛の教訓</a></li></ul></details></li><li><details><summary><a href="#004">第一節 宇宙の根本と愛</a></summary><ul><li><a href="#004--001">第二章　宇宙の根本と秩序</a></li><li><a href="#004--002">第一節　宇宙の根本と愛</a></li></ul></details></li><li><details><summary><a href="#005">第二節 宇宙の作用と存在原則</a></summary><ul><li><a href="#005--001">第二章　宇宙の根本と秩序</a></li><li><a href="#005--002">第二節　宇宙の作用と存在原則</a></li><li><a href="#005--003">主体と対象の関係で存在する宇宙と万物</a></li><li><a href="#005--004">ペア・システムが宇宙の存在原則</a></li><li><a href="#005--005">存在様相と作用の原則</a></li></ul></details></li><li><details><summary><a href="#006">第三節 宇宙の秩序と公法</a></summary><ul><li><a href="#006--001">第二章　宇宙の根本と秩序</a></li><li><a href="#006--002">第三節　宇宙の秩序と公法</a></li></ul></details></li><li><details><summary><a href="#007">第四節 万物の創造と進化</a></summary><ul><li><a href="#007--001">第二章　宇宙の根本と秩序</a></li><li><a href="#007--002">第四節　万物の創造と進化</a></li><li><a href="#007--003">進化より愛の概念が先</a></li><li><a href="#007--004">宗教と科学の統一</a></li></ul></details></li><li><details><summary><a href="#008">第一節 万物と人間の関係</a></summary><ul><li><a href="#008--001">第三章　万物の嘆きと真の万物主管</a></li><li><a href="#008--002">第一節　万物と人間の関係</a></li><li><a href="#008--003">地は人間の第二の母</a></li><li><a href="#008--004">万物の中心は人間</a></li></ul></details></li><li><details><summary><a href="#009">第二節 万物の嘆きと万物復帰</a></summary><ul><li><a href="#009--001">第三章　万物の嘆きと真の万物主管</a></li><li><a href="#009--002">第二節　万物の嘆きと万物復帰</a></li><li><a href="#009--003">嘆息する万物</a></li><li><a href="#009--004">万物の恨を解怨してあげる真の主人</a></li></ul></details></li><li><details><summary><a href="#010">第三節 真の万物主管</a></summary><ul><li><a href="#010--001">第三章　万物の嘆きと真の万物主管</a></li><li><a href="#010--002">第三節　真の万物主管</a></li><li><a href="#010--003">公的に管理しなければならない万物</a></li><li><a href="#010--004">万物主管と健康</a></li></ul></details></li><li><details><summary><a href="#011">第四節 万物に対する姿勢</a></summary><ul><li><a href="#011--001">第三章　万物の嘆きと真の万物主管</a></li><li><a href="#011--002">第四節　万物に対する姿勢</a></li><li><a href="#011--003">万物の価値と自然破壊</a></li><li><a href="#011--004">自然保護と愛</a></li></ul></details></li><li><details><summary><a href="#012">第五節 復帰しなければならない本然のエデン</a></summary><ul><li><a href="#012--001">第三章　万物の嘆きと真の万物主管</a></li><li><a href="#012--002">第五節　復帰しなければならない本然のエデン</a></li><li><a href="#012--003">神様の心情が宿った被造万物</a></li><li><a href="#012--004">万物の主人となる資格</a></li></ul></details></li><li><details><summary><a href="#013">第一節 万物還元と趣味生活</a></summary><ul><li><a href="#013--001">第四章　自然と海についてのビジョン</a></li><li><a href="#013--002">第一節　万物還元と趣味生活</a></li></ul></details></li><li><details><summary><a href="#014">第二節 源焦万物博物館</a></summary><ul><li><a href="#014--001">第四章　自然と海についてのビジョン</a></li><li><a href="#014--002">第二節　源焦万物博物館</a></li><li><a href="#014--003">南米ジャルジンで新エデン建設</a></li><li><a href="#014--004">パンタナール聖地</a></li></ul></details></li><li><details><summary><a href="#015">第三節 今は海洋時代</a></summary><ul><li><a href="#015--001">第四章　自然と海についてのビジョン</a></li><li><a href="#015--002">第三節　今は海洋時代</a></li><li><a href="#015--003">海から学ぶ</a></li><li><a href="#015--004">海は無限な資源の宝庫</a></li><li><a href="#015--005">海と人類の食糧問題解決</a></li></ul></details></li><li><details><summary><a href="#016">第四節 海釣りの深い意味</a></summary><ul><li><a href="#016--001">第四章　自然と海についてのビジョン</a></li><li><a href="#016--002">第四節　海釣りの深い意味</a></li><li><a href="#016--003">精神的な健康のための海釣り</a></li><li><a href="#016--004">人類の未来のためのビジョン</a></li></ul></details></li></ol></details>
-<section class="chapter" id="001"><h2 class="chapter-title">第一節 万物から学ぶ</h2><div class="container">
+<section class="chapter" id="001"><h2 class="chapter-title">第一節 万物から学ぶ</h2>
+<div class="container">
 
 
 
@@ -125,8 +129,8 @@ img { max-width:100%; height:auto; }
 
 
 
-
-<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="002"><h2 class="chapter-title">第二節 万物創造の意味</h2><div class="container">
+<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="002"><h2 class="chapter-title">第二節 万物創造の意味</h2>
+<div class="container">
 
 
 
@@ -260,8 +264,8 @@ img { max-width:100%; height:auto; }
 
 
 
-
-<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="003"><h2 class="chapter-title">第三節 自然探求と自然の教訓</h2><div class="container">
+<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="003"><h2 class="chapter-title">第三節 自然探求と自然の教訓</h2>
+<div class="container">
 
 
 
@@ -353,8 +357,8 @@ img { max-width:100%; height:auto; }
 
 
 
-
-<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="004"><h2 class="chapter-title">第一節 宇宙の根本と愛</h2><div class="container">
+<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="004"><h2 class="chapter-title">第一節 宇宙の根本と愛</h2>
+<div class="container">
 
 
 
@@ -410,8 +414,8 @@ img { max-width:100%; height:auto; }
 
 
 
-
-<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="005"><h2 class="chapter-title">第二節 宇宙の作用と存在原則</h2><div class="container">
+<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="005"><h2 class="chapter-title">第二節 宇宙の作用と存在原則</h2>
+<div class="container">
 
 
 
@@ -535,8 +539,8 @@ img { max-width:100%; height:auto; }
 
 
 
-
-<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="006"><h2 class="chapter-title">第三節 宇宙の秩序と公法</h2><div class="container">
+<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="006"><h2 class="chapter-title">第三節 宇宙の秩序と公法</h2>
+<div class="container">
 
 
 
@@ -602,8 +606,8 @@ img { max-width:100%; height:auto; }
 
 
 
-
-<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="007"><h2 class="chapter-title">第四節 万物の創造と進化</h2><div class="container">
+<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="007"><h2 class="chapter-title">第四節 万物の創造と進化</h2>
+<div class="container">
 
 
 
@@ -679,8 +683,8 @@ img { max-width:100%; height:auto; }
 
 
 
-
-<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="008"><h2 class="chapter-title">第一節 万物と人間の関係</h2><div class="container">
+<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="008"><h2 class="chapter-title">第一節 万物と人間の関係</h2>
+<div class="container">
 
 
 
@@ -770,8 +774,8 @@ img { max-width:100%; height:auto; }
 
 
 
-
-<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="009"><h2 class="chapter-title">第二節 万物の嘆きと万物復帰</h2><div class="container">
+<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="009"><h2 class="chapter-title">第二節 万物の嘆きと万物復帰</h2>
+<div class="container">
 
 
 
@@ -841,8 +845,8 @@ img { max-width:100%; height:auto; }
 
 
 
-
-<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="010"><h2 class="chapter-title">第三節 真の万物主管</h2><div class="container">
+<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="010"><h2 class="chapter-title">第三節 真の万物主管</h2>
+<div class="container">
 
 
 
@@ -944,8 +948,8 @@ img { max-width:100%; height:auto; }
 
 
 
-
-<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="011"><h2 class="chapter-title">第四節 万物に対する姿勢</h2><div class="container">
+<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="011"><h2 class="chapter-title">第四節 万物に対する姿勢</h2>
+<div class="container">
 
 
 
@@ -1019,8 +1023,8 @@ img { max-width:100%; height:auto; }
 
 
 
-
-<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="012"><h2 class="chapter-title">第五節 復帰しなければならない本然のエデン</h2><div class="container">
+<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="012"><h2 class="chapter-title">第五節 復帰しなければならない本然のエデン</h2>
+<div class="container">
 
 
 
@@ -1088,8 +1092,8 @@ img { max-width:100%; height:auto; }
 
 
 
-
-<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="013"><h2 class="chapter-title">第一節 万物還元と趣味生活</h2><div class="container">
+<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="013"><h2 class="chapter-title">第一節 万物還元と趣味生活</h2>
+<div class="container">
 
 
 
@@ -1137,8 +1141,8 @@ img { max-width:100%; height:auto; }
 
 
 
-
-<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="014"><h2 class="chapter-title">第二節 源焦万物博物館</h2><div class="container">
+<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="014"><h2 class="chapter-title">第二節 源焦万物博物館</h2>
+<div class="container">
 
 
 
@@ -1212,8 +1216,8 @@ img { max-width:100%; height:auto; }
 
 
 
-
-<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="015"><h2 class="chapter-title">第三節 今は海洋時代</h2><div class="container">
+<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="015"><h2 class="chapter-title">第三節 今は海洋時代</h2>
+<div class="container">
 
 
 
@@ -1275,7 +1279,7 @@ img { max-width:100%; height:auto; }
 <br/>
       18　西洋人は、先生が韓国人でも、韓国だけのために仕事をしているとは思っていません。世界のために仕事をしているという観念が強いのです。それで、陸地においても海においても、迫害を受けながらも雄々しく、勇敢に世界的な協会を構成しているのです。<br/>
 <br/>
-      そのような意味で、一般の思想を中心として行っているのではなく、宗教という背景を中心としてこのような体制を整え、「オーシャンチャーチ(海洋教会)というタイトルを掲げたということは驚くべき宣言です。これは、先生の驚くべき課題設定です。<br/>
+      そのような意味で、一般の思想を中心として行っているのではなく、宗教という背景を中心としてこのような体制を整え、「オーシャンチャーチ(海洋教会)」というタイトルを掲げたということは驚くべき宣言です。これは、先生の驚くべき課題設定です。<br/>
 <br/>
       今後、海洋教会をして何をするのでしょうか。海に出ていって訓練するという、その程度のものではありません。海を占領し、海を愛するのです。海を占領するといっても、何をどうするというのではありません。創造主の本意に合うように海を管理し、海を愛する意味から、海を中心に世界を結束できる舞台にしようというのです。<br/>
 <br/>
@@ -1337,8 +1341,8 @@ img { max-width:100%; height:auto; }
 
 
 
-
-<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="016"><h2 class="chapter-title">第四節 海釣りの深い意味</h2><div class="container">
+<p class="chapter-end"><a href="#top">▲ 目次へ</a></p></section><section class="chapter" id="016"><h2 class="chapter-title">第四節 海釣りの深い意味</h2>
+<div class="container">
 
 
 
@@ -1426,7 +1430,6 @@ img { max-width:100%; height:auto; }
 <br/>
 </blockquote>
 </div>
-
 
 
 
