@@ -7,3 +7,5 @@
 (()=>{const me=document.currentScript;const s=document.createElement("script");s.src=new URL("../theme/reader.js",me.src).href+(me.src.includes("?")?me.src.slice(me.src.indexOf("?")):"");s.setAttribute("data-only",/[?&]gacha=/.test(location.search)?"gacha":"marks");document.head.appendChild(s);})();
 // アプリとして開いたときの左下の「←」（サイト共通の theme/app-back.js）。この本は theme/script.js を読まないのでここから
 (()=>{const me=document.currentScript;if(!me||!me.src)return;const s=document.createElement("script");s.src=new URL("../theme/app-back.js",me.src).href+(me.src.includes("?")?me.src.slice(me.src.indexOf("?")):"");s.defer=true;document.head.appendChild(s);})();
+// 「このページを聴く」（目次では「音声を保存」）。サイト共通の theme/audio.js・audio-dl.js（ほかの本では theme/script.js が読む）
+(()=>{const me=document.currentScript;if(!me||!me.src)return;const s=document.createElement("script");s.src=new URL(/\/(index\.html)?$/.test(location.pathname)?"../theme/audio-dl.js":"../theme/audio.js",me.src).href;document.head.appendChild(s);})();
