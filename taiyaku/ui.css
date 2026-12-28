@@ -2,7 +2,7 @@
    各ページの <style> のあとに読み、色・部品だけを上書きする。並べ方と動きは各ページのまま。
    決まり: 色は無彩色＋青1色／枠線と影で囲わない／絵文字を使わずアイコンは線で描く／角丸は 8 と 12 だけ */
 :root{
-  --bg:#fff; --panel:#fff; --ink:#1d1d1f; --muted:#6e6e73; --line:rgba(60,60,67,.18);
+  --bg:#fff; --panel:#fff; --ink:#1d1d1f; --muted:#6e6e73; --line:rgba(60,60,67,.18); --rule:rgba(60,60,67,.42); /* 段落の区切り線 */
   --accent:#06c; --mark:rgba(0,102,204,.08); --markline:#6e6e73; --add:#c4271b;
   --fill:rgba(118,118,128,.12); --group:#f5f5f7; --raised:#fff; --hud:rgba(40,40,42,.96);
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto;
@@ -10,7 +10,7 @@
   --ko:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic";
 }
 html[data-theme="dark"]{
-  --bg:#1c1c1e; --panel:#1c1c1e; --ink:#f5f5f7; --muted:#a1a1a6; --line:rgba(84,84,88,.65);
+  --bg:#1c1c1e; --panel:#1c1c1e; --ink:#f5f5f7; --muted:#a1a1a6; --line:rgba(84,84,88,.65); --rule:rgba(235,235,245,.38);
   --accent:#4da3ff; --mark:rgba(77,163,255,.16); --markline:#a1a1a6; --add:#ff8a80;
   --fill:rgba(118,118,128,.26); --group:#2c2c2e; --raised:#636366; --hud:rgba(72,72,74,.97);
 }
@@ -38,6 +38,16 @@ button,select{-webkit-tap-highlight-color:transparent}
   -webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
 [data-share],.lk[data-i="link"]{--i:var(--i-link)}
 [data-copy],.lk[data-i="copy"],.cp1,.brk .linkbtn{--i:var(--i-copy)}
+/* コピーできた印。marks.js が押したボタンに .did を 1.2 秒だけ付ける */
+:root{--i-check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.8l4.600 4.600L19.500 7'/%3E%3C/svg%3E")}
+.did{--i:var(--i-check) !important;opacity:1 !important}
+.did::before{color:#1f9d4d;animation:did .22s ease-out}
+html[data-theme="dark"] .did::before{color:#4cd07d}
+@keyframes did{from{transform:scale(.5)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.did::before{animation:none}}
+/* 選んだときの帯の 韓・日・英 は字だけのボタンなので、字の上に重ねる（幅は変えない） */
+#tk-hl .cp.did{position:relative;color:transparent}
+#tk-hl .cp.did::before{content:"";position:absolute;inset:0;margin:auto;width:16px;height:16px;background:#4cd07d;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
 
 /* 上のバー。影をやめて細い線だけにする */
 header{background:var(--bg);box-shadow:none;border-bottom:.5px solid var(--line)}
@@ -131,13 +141,13 @@ h1 .linkbtn + .linkbtn{margin-left:0}
 .tocrow .no .p{color:var(--muted);font-weight:500}
 
 /* 本文 */
-.cell{border-top:.5px solid var(--line);border-radius:0;padding:16px 10px 20px}
+.cell{border-top:1px solid var(--rule);border-radius:0;padding:16px 10px 20px}
 .cell[lang="ko"],.sub [lang="ko"]{word-break:keep-all}
 .cell .tag{font-size:12px;letter-spacing:0;font-weight:500;margin-bottom:4px;min-height:22px;line-height:22px}
 .cell.span{background:none}
 .cell.on{background:var(--mark);box-shadow:none;border-radius:12px;border-top-color:transparent}
 .cell.head{padding-top:28px}
-.rowno{border-top:.5px solid var(--line);font-size:12px;padding-top:19px}
+.rowno{border-top:1px solid var(--rule);font-size:12px;padding-top:19px}
 .rowno .lk{display:inline-flex;font-size:13px;color:var(--muted)}
 #body .cell .tag .cp1{display:inline-flex;font-size:12px;color:var(--muted);padding:4px 6px;margin-left:0;vertical-align:middle;opacity:.7}
 #body .cp1:hover,.rowno .lk:hover{color:var(--accent)}
@@ -147,12 +157,12 @@ h1 .linkbtn + .linkbtn{margin-left:0}
 }
 @media (pointer:coarse){.rowno .lk{opacity:.7;font-size:13px;padding:6px 8px}}
 /* 横3列: 1段落のかたまりは、太い線でなく細い線と広い間で分ける */
-.rowbox{border-top:.5px solid var(--line);margin-top:20px;padding-top:12px}
+.rowbox{border-top:1.5px solid var(--rule);margin-top:20px;padding-top:12px}
 .rowbox:first-child{border-top:0;margin-top:0}
-.rowbox:has(.cell.head){border-top-color:var(--line)}
+.rowbox:has(.cell.head){border-top-color:var(--rule)}
 .rowbox .rowno{align-items:center;padding:0 10px;font-size:13px;font-weight:500}
 .rowbox .cell{padding:6px 10px 12px}
-.brk::before{border-top:.5px solid var(--line)}
+.brk::before{border-top:4px solid var(--muted);border-radius:2px}
 /* 非公式訳。公式の訳と取り違えないよう、薄い字と灰色の地で分ける（札は各ページのまま） */
 .cell.ai{border-left:0;background:var(--group);border-radius:12px;color:var(--muted)}
 .cell.ai .tag,.mvtag,.cell .aisegtag{color:var(--muted)}

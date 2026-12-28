@@ -268,7 +268,7 @@ try{var c=JSON.parse(localStorage.getItem("peacemessage.theme"));if(c!=="light"&
   .secnav{display:flex;justify-content:space-between;gap:10px;max-width:1600px;margin:18px auto 40px;padding:0 var(--pad)}
   .secnav button{font:inherit;font-size:14px;padding:8px 14px;border-radius:8px}
 </style>
-<link rel="stylesheet" href="../ui.css?v=202612291">
+<link rel="stylesheet" href="../ui.css?v=202612293">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXQ0QTBYTR"></script>
 <script>
@@ -335,7 +335,7 @@ try{var c=JSON.parse(localStorage.getItem("peacemessage.theme"));if(c!=="light"&
 
 <footer id="foot"></footer>
 
-<script src="../marks.js?v=202612291"></script>
+<script src="../marks.js?v=202612292"></script>
 <script src="book.js?v=202610282236" defer></script>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
@@ -700,7 +700,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
   function copyLink(url) {
-    copyText(url, () => toast(T().copied), () => {
+    copyText(url, () => { toast(T().copied); if (window.tkCopied) tkCopied(); }, () => {
       // コピーできないときは、せめてアドレス欄にその URL を出しておく（取り逃がさないため）
       try { history.replaceState(null, "", url); } catch {}
       toast(T().copyFail);
@@ -708,7 +708,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   function copyBody(text) {
     if (!text) return toast(T().noText);
-    copyText(text, () => toast(T().copiedText), () => toast(T().copyTextFail));
+    copyText(text, () => { toast(T().copiedText); if (window.tkCopied) tkCopied(); }, () => toast(T().copyTextFail));
   }
   // 段落 a〜b-1 の本文。出している言語ごとにまとめる（韓国語を全部 → 日本語を全部 → 英語を全部）。
   // 区切りの手本の WF1u（Daum の手並べ連載）が、1回ぶんをこの順で載せている。

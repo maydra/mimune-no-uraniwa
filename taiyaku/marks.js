@@ -162,8 +162,24 @@
     return rows.map((r) => { const c = cellOf(l, r); return c ? fullText(nodesOf(c)).trim() : ""; })
       .filter(Boolean).join("\n\n");
   }
+  // コピーできたら、押したボタンの絵を少しのあいだ ✓ にする（見た目は ui.css の .did）。
+  // 各ページの copyText も、うまくいったときに window.tkCopied() を呼ぶ
+  // （2026-12-29、ユーザー「コピーしたら一瞬だけコピーボタンがチェックマークになるやつほしい」）
+  let pressed = null;
+  const doneTimer = new WeakMap();
+  window.addEventListener("click", (e) => {
+    pressed = (e.target.closest && e.target.closest("[data-copy],[data-share],.lk,.cp1,.brk .linkbtn")) || null;
+  }, true);
+  window.tkCopied = () => {
+    const b = pressed;
+    if (!b) return;
+    b.classList.add("did");
+    clearTimeout(doneTimer.get(b));
+    doneTimer.set(b, setTimeout(() => b.classList.remove("did"), 1200));
+  };
   function copy(text) {
     const done = () => {
+      window.tkCopied();
       // 帯のすぐ上に出す（帯が折り返して高くなっても重ならない）
       if (bar.classList.contains("on")) note.style.bottom = (innerHeight - bar.getBoundingClientRect().top + 8) + "px";
       else note.style.bottom = "";
@@ -172,7 +188,7 @@
       const ta = document.createElement("textarea");
       ta.value = text; ta.style.cssText = "position:fixed;opacity:0";
       document.body.appendChild(ta); ta.select();
-      try { document.execCommand("copy"); done(); } catch {}
+      try { if (document.execCommand("copy")) done(); } catch {}
       ta.remove();
     };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, byExec);

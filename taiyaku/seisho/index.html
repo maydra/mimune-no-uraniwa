@@ -172,7 +172,7 @@ try{var c=JSON.parse(localStorage.getItem("bible.theme"));if(c!=="light"&&c!=="d
   .secnav{display:flex;justify-content:space-between;gap:10px;max-width:1600px;margin:18px auto 40px;padding:0 var(--pad)}
   .secnav button{font:inherit;font-size:14px;padding:8px 14px;border-radius:8px}
 </style>
-<link rel="stylesheet" href="../ui.css?v=202612291">
+<link rel="stylesheet" href="../ui.css?v=202612293">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXQ0QTBYTR"></script>
 <script>
@@ -234,7 +234,7 @@ try{var c=JSON.parse(localStorage.getItem("bible.theme"));if(c!=="light"&&c!=="d
 
 <footer id="foot"></footer>
 
-<script src="../marks.js?v=202612291"></script>
+<script src="../marks.js?v=202612292"></script>
 <script src="books.js?v=202610282236"></script>
 <script>
 (() => {
@@ -472,10 +472,10 @@ try{var c=JSON.parse(localStorage.getItem("bible.theme"));if(c!=="light"&&c!=="d
       ta.value = text; document.body.appendChild(ta); ta.select();
       let ok = false; try { ok = document.execCommand("copy"); } catch {}
       document.body.removeChild(ta);
-      toast(ok ? okMsg : failMsg);
+      toast(ok ? okMsg : failMsg), ok && window.tkCopied && tkCopied();
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => toast(okMsg), byExec);
+      navigator.clipboard.writeText(text).then(() => { toast(okMsg); if (window.tkCopied) tkCopied(); }, byExec);
     } else { byExec(); }
   }
   const copyLink = (url) => copyText(url, T().copied, T().copyFail);

@@ -12,7 +12,7 @@ ui.css・marks.js を直したら V・MARKS を上げて回す。
 import pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-V, MARKS = '202612291', '202612291'
+V, MARKS = '202612293', '202612292'
 LINK = f'<link rel="stylesheet" href="../ui.css?v={V}">'
 SWAP = [
     ('🔗 ${esc(t.link)}', '${esc(t.link)}'),
@@ -23,6 +23,11 @@ SWAP = [
     ('btn("\\u{1F517}"', 'btn("link"'),
     ('btn("\\u{1F4CB}"', 'btn("copy"'),
     ('b.textContent = icon;', 'b.dataset.i = icon;'),
+    # コピーできたら marks.js の tkCopied() で、押したボタンを ✓ にする
+    ('() => toast(T().copied),', '() => { toast(T().copied); if (window.tkCopied) tkCopied(); },'),
+    ('() => toast(T().copiedText),', '() => { toast(T().copiedText); if (window.tkCopied) tkCopied(); },'),
+    ('.then(() => toast(okMsg), byExec)', '.then(() => { toast(okMsg); if (window.tkCopied) tkCopied(); }, byExec)'),
+    ('toast(ok ? okMsg : failMsg);', 'toast(ok ? okMsg : failMsg), ok && window.tkCopied && tkCopied();'),
     ('>🌐 ', '>'),
     ('"◀ " + t.prev', 't.prev'),
     ('t.next + " ▶"', 't.next'),
@@ -41,7 +46,7 @@ for f in sorted((ROOT / 'taiyaku').glob('*/index.html')):
     s = re.sub(r'(\$\("#theme"\)\.textContent = \{[^}]*\}\[theme\];)(?! \$\("#theme"\)\.dataset)',
                r'\1 $("#theme").dataset.i = theme;', s)
     s = re.sub(r'marks\.js\?v=\d+', 'marks.js?v=' + MARKS, s)
-    assert s.count(LINK) == 1 and s.count('$("#theme").dataset.i') == 1 and 'btn("link"' in s, f
+    assert s.count(LINK) == 1 and s.count('$("#theme").dataset.i') == 1 and 'btn("link"' in s and s.count('tkCopied();') == 2, f
     left = [l for l in s.splitlines() if re.search('[\U0001F300-\U0001FAFF]|u\\{1F', l)]
     assert not left, (f, left[:3])
     if s != old:
