@@ -3,6 +3,13 @@
 サイトの仕組み・見た目を変えたときの記録。本文の誤植直しなどは書かない。
 新しいものを上に足す。細かい経緯は各 commit のメッセージにある。
 
+## 2026-12-29 ホームに音声のお知らせ
+
+きっかけ: ユーザー「音声でみ言が聞けるようになったよ！っていうのを、ちょっと邪魔にならない程度に大々的に伝えたい」。
+
+- `index.html` の `<main>` のすぐ下に `#audio-news`。見た目は `theme/home.css` の `.audio-news*`。×で消すと、その端末では出ない（localStorage `home.audio-news`）
+- 音声の本を足したら `.audio-news-books` にも足す
+
 ## 2026-12-29 『平和を愛する世界人として』の音声
 
 - この本のページは `theme/script.js` を読まないので、`heiwa_sekaijin/script.js` の末尾から `theme/audio.js`（目次では `audio-dl.js`）を読む

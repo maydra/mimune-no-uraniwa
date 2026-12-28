@@ -63,7 +63,7 @@
   "logo": "https://maydra.github.io/mimune-no-uraniwa/favicon.png"
 }
 </script>
-    <link rel="stylesheet" href="theme/home.css?v=202612272">
+    <link rel="stylesheet" href="theme/home.css?v=202612291">
     <link rel="stylesheet" href="theme/style.css?v=202610282236">
 </head>
 
@@ -78,6 +78,7 @@
                 <div class="updates-panel" id="updates-panel" hidden>
                     <div class="updates-title">更新情報</div>
                     <ul class="updates-list">
+                        <li><time datetime="2026-12-29">2026.12.29</time>ホームの上のほうに、「み言が音声で聴けます」のお知らせを出しました。音声のある本をここから開けます。要らないときは×で消せます。</li>
                         <li><time datetime="2026-12-29">2026.12.29</time><a href="heiwa_sekaijin/index.html">『平和を愛する世界人として』</a>（文鮮明先生の自叙伝）を、音声で聴けるようにしました。序文から第七章まで全部です。各ページのいちばん下の「このページを聴く」を押してください。目次の「音声を保存」で、電波のない所でも聴けます。</li>
                         <li><time datetime="2026-12-29">2026.12.29</time><a href="houkansyuu_jyosei/index.html">十六万女性修練会</a>と<a href="houkansyuu_dansei/index.html">男性訪韓修練会御言集</a>の誤植25か所を直しました（「還境」→「環境」、「見もだえ」→「身もだえ」など）。</li>
                         <li><time datetime="2026-12-29">2026.12.29</time><a href="peacemessage/index.html">『平和神経』</a>の音声を、読みまちがいを直して作り直しました。前に端末へ保存した方は、お手数ですが、もう一度保存してください。</li>
@@ -202,6 +203,23 @@
         </header>
 
         <main>
+        <aside class="audio-news" id="audio-news" aria-labelledby="audio-news-h">
+            <span class="audio-news-icon" aria-hidden="true">🎧</span>
+            <div class="audio-news-body">
+                <h2 class="audio-news-h" id="audio-news-h">み言が音声で聴けます<span class="audio-news-tag">NEW</span></h2>
+                <p class="audio-news-desc">家事や移動をしながらどうぞ。4つの声から選べて、画面を消しても続きます。</p>
+                <p class="audio-news-books"><a href="dp/index.html">原理講論</a><a href="peacemessage/index.html">平和神経</a><a href="syuku_&amp;_risoutengoku/009.html">祝福家庭と理想天国 第一章</a><a href="heiwa_sekaijin/index.html">平和を愛する世界人として</a></p>
+                <p class="audio-news-how">聴き方：本文の上の「いまいる場所」を押すと、いちばん下に「🎧 このページを聴く」があります。『平和を愛する世界人として』は、ページのいちばん下です。</p>
+            </div>
+            <button type="button" class="audio-news-x" aria-label="このお知らせを消す">×</button>
+        </aside>
+        <script>
+            (function () {
+                var n = document.getElementById('audio-news');
+                try { if (localStorage.getItem('home.audio-news') === 'off') n.hidden = true; } catch (e) { }
+                n.querySelector('.audio-news-x').onclick = function () { n.hidden = true; try { localStorage.setItem('home.audio-news', 'off'); } catch (e) { } };
+            })();
+        </script>
         <!-- 礼拝で使うもの（2026-11-29。成婚問答は礼拝では使わないので主要文献に残した）。読む本（主要文献）とは使い方が違うので、本の一覧の上に別枠でまとめる。
              原理用語辞典は「調べる道具」なので検索のボタンの並びへ移した -->
         <section class="worship" aria-labelledby="worship-h">

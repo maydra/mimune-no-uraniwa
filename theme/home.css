@@ -715,3 +715,117 @@ body.light-mode .worship-h {
 #offline-books > summary::before, #audio-books > summary::before { content: '▶ '; font-size: .8em; }
 #offline-books[open] > summary::before, #audio-books[open] > summary::before { content: '▼ '; }
 #offline-books > summary, #audio-books > summary { text-decoration: underline; }
+
+/* 「音声で聴けるようになりました」のお知らせ（2026-12-29）。× で消せる */
+.audio-news {
+    position: relative;
+    display: flex;
+    gap: 0.9rem;
+    max-width: 1100px;
+    box-sizing: border-box;
+    margin: 0 auto 1.4rem;
+    padding: 0.9rem 2.8rem 0.9rem 1.1rem;
+    border-radius: 14px;
+    background: rgba(70, 190, 170, 0.14);
+    border: 1px solid rgba(90, 205, 185, 0.5);
+    color: #dcf3ee;
+}
+
+.audio-news[hidden] {
+    display: none;
+}
+
+.audio-news-icon {
+    flex: 0 0 auto;
+    font-size: 1.7rem;
+    line-height: 1.3;
+}
+
+.audio-news-body {
+    min-width: 0;
+}
+
+.audio-news .audio-news-h {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    font-size: 1.12rem;
+    line-height: 1.5;
+    color: #fff;
+}
+
+.audio-news .audio-news-h::before,
+.audio-news .audio-news-h::after {
+    display: none;
+}
+
+.audio-news p {
+    margin: 0.2rem 0 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+.audio-news .audio-news-books {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin: 0.55rem 0 0.4rem;
+}
+
+.audio-news .audio-news-books a,
+body.light-mode .audio-news .audio-news-books a,
+body.dark-mode .audio-news .audio-news-books a {
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    background: #1d7f70;
+    color: #fff !important; /* 明るい画面の a・span の色の指定（!important）に負けないように */
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.audio-news .audio-news-books a:hover,
+body.light-mode .audio-news .audio-news-books a:hover,
+body.dark-mode .audio-news .audio-news-books a:hover {
+    background: #166a5d;
+}
+
+.audio-news .audio-news-how {
+    font-size: 0.82rem;
+    opacity: 0.85;
+}
+
+body .audio-news .audio-news-h .audio-news-tag {
+    display: inline-block;
+    margin-left: 0.6em;
+    padding: 0.1em 0.6em;
+    border-radius: 999px;
+    background: #c8342b;
+    color: #fff !important;
+    font-size: 0.7rem;
+    line-height: 1.5;
+    vertical-align: 0.15em;
+}
+
+.audio-news-x {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 1.3rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+body.light-mode .audio-news {
+    background: #e9f8f4;
+    border-color: #93d3c5;
+    color: #24524a;
+}
+
+body.light-mode .audio-news .audio-news-h {
+    color: #0f3a33;
+}
