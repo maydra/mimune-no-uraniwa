@@ -252,6 +252,7 @@ try{var c=JSON.parse(localStorage.getItem("wb.theme"));if(c!=="light"&&c!=="dark
   .secnav{display:flex;justify-content:space-between;gap:10px;max-width:1600px;margin:18px auto 40px;padding:0 var(--pad)}
   .secnav button{font:inherit;font-size:14px;padding:8px 14px;border-radius:8px}
 </style>
+<link rel="stylesheet" href="../ui.css?v=202612291">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXQ0QTBYTR"></script>
 <script>
@@ -289,9 +290,9 @@ try{var c=JSON.parse(localStorage.getItem("wb.theme"));if(c!=="light"&&c!=="dark
       <div id="viewpop" hidden>
         <div class="vrow"><button id="small">A−</button><button id="big">A＋</button><button id="theme">◐</button></div>
         <div class="vrow"><select id="ui">
-          <option value="ja">🌐 日本語</option>
-          <option value="ko">🌐 한국어</option>
-          <option value="en">🌐 English</option>
+          <option value="ja">日本語</option>
+          <option value="ko">한국어</option>
+          <option value="en">English</option>
         </select></div>
       </div>
     </div>
@@ -321,7 +322,7 @@ try{var c=JSON.parse(localStorage.getItem("wb.theme"));if(c!=="light"&&c!=="dark
 
 <footer id="foot"></footer>
 
-<script src="../marks.js?v=202612171"></script>
+<script src="../marks.js?v=202612291"></script>
 <script src="book.js?v=202610282236" defer></script>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
@@ -902,7 +903,7 @@ document.addEventListener("DOMContentLoaded", () => {
       b.onclick = () => { $("#" + id).click(); window.scrollTo({ top: 0 }); };
       return b;
     };
-    nav.append(mk("prev", "◀ " + t.prev), mk("next", t.next + " ▶"));
+    nav.append(mk("prev", t.prev), mk("next", t.next));
     main.appendChild(nav);
   };
   new MutationObserver(addSecNav).observe($("#body"), { childList: true });
@@ -961,7 +962,7 @@ document.addEventListener("DOMContentLoaded", () => {
     $("#big").title = t.bigT;
     $("#theme").title = t.themeT + ": " + t.theme[theme];
     $("#theme").setAttribute("aria-label", t.themeT + ": " + t.theme[theme]);
-    $("#theme").textContent = { system: "◐", light: "☀\uFE0E", dark: "☾\uFE0E" }[theme];
+    $("#theme").textContent = { system: "◐", light: "☀\uFE0E", dark: "☾\uFE0E" }[theme]; $("#theme").dataset.i = theme;
     $("#ui").title = t.uiT;
     $("#ui").setAttribute("aria-label", t.uiT);
     $("#ui").value = ui;
@@ -1003,13 +1004,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const shown = LANGS.filter((L) => on.includes(L.id));
     // 節の題と、節ぜんぶを開くリンク・節ぜんぶの本文のコピー
     $("#secTitle").innerHTML = esc(secTitle(s))
-      + `<button class="linkbtn" data-share="" title="${esc(t.linkSecT)}">🔗 ${esc(t.link)}</button>`
-      + `<button class="linkbtn" data-copy="" title="${esc(t.copySecT)}">📋 ${esc(t.copy)}</button>`;
+      + `<button class="linkbtn" data-share="" title="${esc(t.linkSecT)}">${esc(t.link)}</button>`
+      + `<button class="linkbtn" data-copy="" title="${esc(t.copySecT)}">${esc(t.copy)}</button>`;
     // 言語ごとの行。それぞれ「その言語だけを出して開く」リンクと、その言語だけの本文を配れる
     $("#secSub").innerHTML = LANGS.map((L) =>
       `<div><b>${L.tag}</b><span>${esc(s.titles[L.id] || t.none)}</span>`
-      + `<button class="linkbtn" data-share="${L.id}" title="${esc(t.linkLangT(t.name[L.id]))}">🔗</button>`
-      + `<button class="linkbtn" data-copy="${L.id}" title="${esc(t.copyLangT(t.name[L.id]))}">📋</button></div>`).join("");
+      + `<button class="linkbtn" data-share="${L.id}" title="${esc(t.linkLangT(t.name[L.id]))}"></button>`
+      + `<button class="linkbtn" data-copy="${L.id}" title="${esc(t.copyLangT(t.name[L.id]))}"></button></div>`).join("");
     $(".sechead").querySelectorAll("[data-share]").forEach((b) => {
       b.onclick = () => copyLink(shareURL(s.key, b.dataset.share ? [b.dataset.share] : wantLangs()));
     });
@@ -1240,7 +1241,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const btn = (icon, title, fn) => {
       const b = document.createElement("span");
       b.className = "lk";
-      b.textContent = icon;
+      b.dataset.i = icon;
       b.tabIndex = 0;
       b.title = title;
       b.onclick = (e) => { e.stopPropagation(); fn(); };
@@ -1248,8 +1249,8 @@ document.addEventListener("DOMContentLoaded", () => {
       return b;
     };
     el.append(n,
-      btn("\u{1F517}", T().linkRowT(r + 1), () => copyLink(shareURL(s.key, wantLangs(), r + 1))),
-      btn("\u{1F4CB}", T().copyRowT(r + 1),
+      btn("link", T().linkRowT(r + 1), () => copyLink(shareURL(s.key, wantLangs(), r + 1))),
+      btn("copy", T().copyRowT(r + 1),
         () => copyBody(textOf(s, LANGS.filter((L) => on.includes(L.id)), r, r + 1))));
     el.onclick = () => { cur = (cur === r ? -1 : r); mark(); };
     return el;

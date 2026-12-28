@@ -203,9 +203,9 @@
       'html[data-theme="dark"] .hl-y{--hl:rgba(250,204,21,.5)}html[data-theme="dark"] .hl-g{--hl:rgba(74,222,128,.45)}',
       'html[data-theme="dark"] .hl-b{--hl:rgba(96,165,250,.5)}html[data-theme="dark"] .hl-p{--hl:rgba(244,114,182,.5)}',
       "#tk-hl{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(1.4rem + env(safe-area-inset-bottom,0px));",
-      "z-index:10003;display:none;align-items:center;justify-content:center;flex-wrap:wrap;gap:.4rem;padding:.4rem .55rem;border-radius:1.4rem;",
+      "z-index:10003;display:none;align-items:center;justify-content:center;flex-wrap:wrap;gap:.4rem;padding:.4rem .55rem;border-radius:14px;",
       "width:max-content;max-width:calc(100vw - 16px);box-sizing:border-box;",
-      "background:rgba(30,30,40,.94);color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.3);font-size:15px;",
+      "background:rgba(40,40,42,.96);color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.3);font-size:15px;",
       "-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}",
       "#tk-hl.on{display:flex}",
       "#tk-hl span{opacity:.75;padding:0 .2rem 0 .3rem;white-space:nowrap}",
@@ -214,9 +214,9 @@
       '#tk-hl button[data-c="y"]{background:#facc15}#tk-hl button[data-c="g"]{background:#4ade80}',
       '#tk-hl button[data-c="b"]{background:#60a5fa}#tk-hl button[data-c="p"]{background:#f472b6}',
       '#tk-hl button[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.5)}',
-      "#tk-hl .cp{background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:.45em .7em;white-space:nowrap;border-left:1px solid rgba(255,255,255,.2)}",
+      "#tk-hl .cp{background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:.45em .7em;white-space:nowrap}",
       "#tk-hl-note{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(5rem + env(safe-area-inset-bottom,0px));z-index:10004;",
-      "background:rgba(30,30,40,.94);color:#fff;padding:.4em 1em;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}",
+      "background:rgba(40,40,42,.96);color:#fff;padding:.4em 1em;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}",
       "#tk-hl-note.on{opacity:1}",
       ".cell .tag .cp1{font:inherit;font-size:12px;letter-spacing:0;background:none;border:0;padding:2px 6px;margin-left:4px;",
       "opacity:.45;cursor:pointer;vertical-align:-1px;-webkit-tap-highlight-color:transparent}",
@@ -236,11 +236,11 @@
     bar.id = "tk-hl";
     bar.setAttribute("role", "toolbar");
     bar.setAttribute("aria-label", "マーカー");
-    bar.innerHTML = "<span>🖍</span>" + COLORS.map(([c, n]) =>
-      `<button type="button" data-c="${c}" aria-label="${n}のマーカー">${n}</button>`).join("")
+    bar.innerHTML = COLORS.map(([c, n]) =>
+      `<button type="button" data-c="${c}" aria-label="${n}のマーカー" title="${n}のマーカー"></button>`).join("")
       + '<button type="button" class="x">消す</button>'
       + Object.entries(TAGS).map(([l, n]) =>
-        `<button type="button" class="cp" data-copy="${l}" title="選んだ所の段落の${n}をコピー" aria-label="選んだ所の段落の${n}をコピー">📋${n}</button>`).join("");
+        `<button type="button" class="cp" data-copy="${l}" title="選んだ所の段落の${n}をコピー" aria-label="選んだ所の段落の${n}をコピー">${n}</button>`).join("");
     document.body.appendChild(bar);
     note = document.createElement("div");
     note.id = "tk-hl-note";
@@ -287,7 +287,7 @@
       const b = document.createElement("button");
       b.type = "button";
       b.className = "cp1";
-      b.textContent = "📋";
+      // 絵は ui.css（.cp1::before）
       b.title = (TAGS[cell.lang] || "") + "だけをコピー";
       b.setAttribute("aria-label", b.title);
       b.addEventListener("click", (e) => { e.stopPropagation(); copy(fullText(nodesOf(cell)).trim()); });
