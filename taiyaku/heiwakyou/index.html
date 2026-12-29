@@ -259,6 +259,7 @@ try{var c=JSON.parse(localStorage.getItem("heiwakyou.theme"));if(c!=="light"&&c!
   #brk{display:none}
   .cell .cnote{display:block;margin-top:.6em;font-size:.82em;line-height:1.65;color:var(--muted)}
   .cell .jaonly{text-decoration:underline dotted var(--markline);text-decoration-thickness:2px;text-underline-offset:.3em}
+  .cell .onlyw{text-decoration:underline dotted var(--markline);text-decoration-thickness:2px;text-underline-offset:.3em}
   .cell .jobadge{display:inline-block;font-size:.66em;line-height:1.55;padding:0 .55em;margin-right:.4em;
     border:1px solid var(--markline);border-radius:999px;color:var(--markline);vertical-align:.15em;white-space:nowrap}
   .cell .aiseg{color:var(--muted);background:color-mix(in srgb,var(--mark) 45%,transparent);
@@ -389,6 +390,7 @@ document.addEventListener("DOMContentLoaded", () => {
       mvTag: "⇄ 順番移動",
       mvTitle: "韓国語の順に合わせるため、訳書の順番から移動してあります",
       joTag: "日本語版のみの文（点線）", joT: "点線の文は、その欄の訳書（日本語版）にだけあり、韓国語の原文にはありません",
+      owTag: "点線の語は韓国語の原文に無い", owT: "この語は韓国語の原文にありません（訳書で足された語です）",
       aiSegTag: "色付きの所は非公式訳", aiSegT: "色付きの所は、訳書で省かれていた語句を韓国語から訳した非公式訳です（「非公式訳」ボタンで消せます）",
       noHit: "見つかりませんでした",
       searching: (n) => `${n} 節を読み込んでいます…`,
@@ -438,6 +440,7 @@ document.addEventListener("DOMContentLoaded", () => {
       mvTag: "⇄ 순서 이동",
       mvTitle: "한국어 순서에 맞추기 위해 번역판의 순서에서 옮겼습니다",
       joTag: "일본어판에만 있는 문장 (점선)", joT: "점선 문장은 그 칸의 번역판(일본어판)에만 있고 한국어 원문에는 없습니다",
+      owTag: "점선 단어는 한국어 원문에 없음", owT: "이 단어는 한국어 원문에 없습니다 (번역판에서 덧붙인 단어입니다)",
       aiSegTag: "색 바탕은 비공식 번역", aiSegT: "색 바탕 부분은 번역판에서 생략된 어구를 한국어에서 옮긴 비공식 번역입니다 (「비공식 번역」 버튼으로 숨길 수 있습니다)",
       noHit: "찾지 못했습니다",
       searching: (n) => `${n}개 절을 읽고 있습니다…`,
@@ -493,6 +496,7 @@ document.addEventListener("DOMContentLoaded", () => {
       mvTag: "⇄ moved",
       mvTitle: "Moved out of the order of the translated edition to follow the Korean",
       joTag: "Japanese edition only (dotted)", joT: "Dotted sentences appear only in the translated edition of that column (Japanese), not in the Korean original",
+      owTag: "Dotted words: not in the Korean", owT: "This word is not in the Korean original (added in the translated edition)",
       aiSegTag: "Shaded: unofficial translation", aiSegT: "Shaded words were left out of the translated edition and are an unofficial translation from the Korean (hide them with the Unofficial button)",
       noHit: "Nothing found",
       searching: (n) => `Loading ${n} sections…`,
@@ -1401,11 +1405,13 @@ document.addEventListener("DOMContentLoaded", () => {
         : L.tag + (c.span > 1 ? ` ${t.spanTag(c.span)}` : "")
         + (c.mv ? `<span class="mvtag" title="${esc(t.mvTitle)}">${t.mvTag}</span>` : "")
         + ((c.seg || []).some((g) => g.jo) ? `<span class="mvtag" title="${esc(t.joT)}">${esc(c.jot || t.joTag)}</span>` : "")
+        + ((c.seg || []).some((g) => g.ow) ? `<span class="mvtag" title="${esc(t.owT)}">${esc(t.owTag)}</span>` : "")
         + ((c.seg || []).some((g) => g.ai) ? `<span class="mvtag aisegtag" title="${esc(t.aiSegT)}">${esc(c.ait || t.aiSegTag)}</span>` : "")
         + (c.w ? `<button class="wtag" aria-expanded="false"
              title="${esc(UI.en.wTagT)}">${UI.en.wTag}</button>` : "")}</span>`
       + (c.t ? `<span class="body">${c.seg ? c.seg.map((g) => g.jo ? g.t.replace(/^(\s*)([\s\S]*)$/, (m, sp, x) =>
               `${esc(sp)}<span class="jaonly"><span class="jobadge" title="${esc(t.joT)}">${esc(c.jol || t.joTag)}</span>${esc(x)}</span>`)
+          : g.ow ? `<span class="onlyw" title="${esc(t.owT)}">${esc(g.t)}</span>`
           : g.ai ? `<span class="aiseg" title="${esc(t.aiSegT)}">${esc(g.t)}</span>` : esc(g.t)).join("") : esc(c.t)}</span>`
              : '<span class="empty">—</span>')
       + (c.w ? briefBox(c.w) : "")

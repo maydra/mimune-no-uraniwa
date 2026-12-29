@@ -43,6 +43,7 @@ python -I -X utf8 _tools/heiwakyou_taiyaku/prepare.py
 python -I -X utf8 _tools/heiwakyou_taiyaku/check_align.py all        # 対応表（抜け・重なり・順・注の形・見出しの組）
 python -I -X utf8 _tools/heiwakyou_taiyaku/frags.py check           # AI 訳がそろっているか
 python -I -X utf8 _tools/heiwakyou_taiyaku/build.py
+python -I -X utf8 _tools/heiwakyou_taiyaku/only_words.py       # 原文に無い語の点線（表は work/only-words.json。build.py の終わりでも呼ぶ）
 python -I -X utf8 _tools/heiwakyou_taiyaku/preview.py 0101          # 組ごとに韓国語と日本語を並べた一覧（work/preview/）
 ```
 
@@ -60,3 +61,5 @@ python -I -X utf8 _tools/heiwakyou_taiyaku/preview.py 0101          # 組ごと�
 - 日付・場所・行事の行は小さく出す
 - 日本語版にしか無い前書き（0414 の頭）の行は、韓国語の欄を空ける
 - 韓国語の第六篇の篇の名前は、掲示板に行が無い。日本語版の篇の名前と同じ題の講演から「이상세계의 주역이 될 여성」とした
+
+**build.py を回す前に**: b4a644e35 の括弧の直しは、でき上がった data の6ファイル（0108・0208・0301・0612・0905・1006）に直接入れてある。build.py で組み直すと元に戻るので、回したら `git diff` で確かめて戻す（2026-12-29）。
