@@ -71,7 +71,7 @@
         ui = document.createElement('div'); ui.id = 'audio-dl'; ui.hidden = true; ui.setAttribute('role', 'group'); ui.setAttribute('aria-label', '音声を保存');
         $ = function (s) { return ui.querySelector(s); };
         var links = new Set(Array.from(document.querySelectorAll('a[href]')).map(function (x) { return x.getAttribute('href').split('#')[0]; }).filter(function (h) { return /^[\w-]+\.html$/.test(h) && h !== 'index.html'; })).size;
-        ui.innerHTML = '<p>電波のない所でも聴けるように、音声を端末に入れます。声を選んでください。</p>' + (pages < links ? '<p class="part">この本の音声は、いまは一部（' + pages + 'ページ分）だけです。</p>' : '') +
+        ui.innerHTML = '<p>電波のない所でも聴けるように、音声を端末に入れます。声を選んでください。</p>' + (PART[folder] ? '<p class="part">この本の音声は、' + PART[folder] + 'です。</p>' : pages < links ? '<p class="part">この本の音声は、いまは一部（' + pages + 'ページ分）だけです。</p>' : '') +
             '<label class="r a"><input type="checkbox" class="all"><span>全部の声</span></label><div class="vs"></div><button type="button" class="go"></button><div class="prog" hidden><i></i></div><p class="msg" role="status"></p>' +
             '<p class="s">保存したブラウザー（またはホーム画面のアプリ）の中で聴けます。大きいので Wi-Fi がおすすめです。</p>';
         var fav = ''; try { fav = localStorage.getItem('audio.voice') || ''; } catch (e) { } if (!V[fav]) fav = order[0];
@@ -134,7 +134,7 @@
         HOME.appendChild(ui); scan().then(draw);
         HOME.addEventListener('toggle', function () { if (HOME.open && !busy) scan().then(draw); });
     }
-    var PART = { 'syuku_&_risoutengoku': '第一章' };      // まだ一部だけの本
+    var PART = { 'syuku_&_risoutengoku': '第一〜七章' };      // 本の一部だけのとき、音声のある所
     fetch(new URL('theme/audio-map.json', root)).then(function (r) { return r.json(); }).then(function (m) {
         var books = {}, B = [];
         Object.keys(m).forEach(function (k) {
