@@ -70,7 +70,7 @@
         var b = document.createElement('button'); b.type = 'button'; b.className = 'book-search-btn'; b.textContent = '🎧 音声を保存'; b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'audio-dl');
         ui = document.createElement('div'); ui.id = 'audio-dl'; ui.hidden = true; ui.setAttribute('role', 'group'); ui.setAttribute('aria-label', '音声を保存');
         $ = function (s) { return ui.querySelector(s); };
-        var links = new Set(Array.from(document.querySelectorAll('a[href]')).map(function (x) { return x.getAttribute('href').split('#')[0]; }).filter(function (h) { return /^[\w-]+\.html$/.test(h) && h !== 'index.html'; })).size;
+        var links = new Set(Array.from(document.querySelectorAll('a[href]')).map(function (x) { return x.getAttribute('href').split('#')[0]; }).filter(function (h) { return /^[\w-]+\.html$/.test(h) && h !== 'index.html' && h !== 'random.html'; })).size;
         ui.innerHTML = '<p>電波のない所でも聴けるように、音声を端末に入れます。声を選んでください。</p>' + (PART[folder] ? '<p class="part">この本の音声は、' + PART[folder] + 'です。</p>' : pages < links ? '<p class="part">この本の音声は、いまは一部（' + pages + 'ページ分）だけです。</p>' : '') +
             '<label class="r a"><input type="checkbox" class="all"><span>全部の声</span></label><div class="vs"></div><button type="button" class="go"></button><div class="prog" hidden><i></i></div><p class="msg" role="status"></p>' +
             '<p class="s">保存したブラウザー（またはホーム画面のアプリ）の中で聴けます。大きいので Wi-Fi がおすすめです。</p>';
