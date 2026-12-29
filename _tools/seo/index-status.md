@@ -1,12 +1,12 @@
-# Google のインデックス状況（2026-12-29 更新）
+# Google のインデックス状況（2026-12-30 更新）
 
 `_tools/root/search_console.py inspect` が毎日（Actions の index-status）書き直す。手で直さない。
 
-サイトマップのページ 3904、調べたページ 3904。
+サイトマップのページ 3905、調べたページ 3905。
 
 ## 状態ごと
 
-- URL が Google に認識されていません: 3881
+- URL が Google に認識されていません: 3882
 - クロール済み - インデックス未登録: 12
 - 送信して登録されました: 11
 
@@ -84,7 +84,7 @@
 | 祝福家庭 | 0 | 12 | URL が Google に認識されていません 12 |
 | 祝福と入籍 | 0 | 8 | URL が Google に認識されていません 8 |
 | 真の御父母様天宙勝利祝賀宣布 | 0 | 9 | URL が Google に認識されていません 9 |
-| taiyaku | 0 | 8 | URL が Google に認識されていません 8 |
+| taiyaku | 0 | 9 | URL が Google に認識されていません 9 |
 | 天国を開く門 真の家庭 | 0 | 6 | URL が Google に認識されていません 6 |
 | 訓読：天一国主人の生活 | 0 | 9 | URL が Google に認識されていません 9 |
 | 天聖經（増補版）　第一篇　神様 | 0 | 14 | URL が Google に認識されていません 14 |
@@ -109,18 +109,18 @@
 | 宇宙主管を願う前に自己主管を完成せよ／み旨の道 | 0 | 5 | URL が Google に認識されていません 5 |
 | 宇宙の根本 | 0 | 39 | URL が Google に認識されていません 38、クロール済み - インデックス未登録 1 |
 
-## 検索での表示（2026-11-29〜2026-12-26）
+## 検索での表示（2026-11-30〜2026-12-27）
 
-表示されたページ 9、表示 792 回、クリック 250 回
+表示されたページ 9、表示 801 回、クリック 251 回
 
 | ページ | 表示 | クリック |
 |---|---:|---:|
-| /syuku_&_risoutengoku/index.html | 319 | 14 |
-| / | 287 | 226 |
-| /mimunetosekai/index.html | 137 | 9 |
-| /bokkaisyanomiti/0320040895.html | 13 | 0 |
+| /syuku_&_risoutengoku/index.html | 322 | 15 |
+| / | 291 | 227 |
+| /mimunetosekai/index.html | 135 | 8 |
+| /bokkaisyanomiti/0320040895.html | 15 | 0 |
 | /bokkaisyanomiti/0314030526.html | 12 | 1 |
 | /syuku_&_risoutengoku/002.html | 11 | 0 |
-| /syougairotei_6/index.html | 9 | 0 |
+| /syougairotei_6/index.html | 10 | 0 |
+| /syuku_&_risoutengoku/jyobunn.html | 3 | 0 |
 | /bokkaisyanomiti/0321060964.html | 2 | 0 |
-| /syuku_&_risoutengoku/jyobunn.html | 2 | 0 |
