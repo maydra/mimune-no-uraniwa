@@ -275,7 +275,7 @@
         });
         // 「このページを聴く」（音声のある本だけ。本を足したらここに名前を足す）
         var here = decodeURIComponent(location.pathname).slice(new URL('..', me.src).pathname.length);
-        if (['syuku_&_risoutengoku', 'peacemessage', 'dp', 'heiwa_sekaijin', 'houkansyuu_jyosei'].indexOf(here.split('/')[0]) >= 0) {
+        if (['syuku_&_risoutengoku', 'peacemessage', 'dp', 'heiwa_sekaijin', 'houkansyuu_jyosei', 'houkansyuu_dansei'].indexOf(here.split('/')[0]) >= 0) {
             var a = document.createElement('script');
             a.src = new URL(/\/(index\.html)?$/.test(here) ? 'audio-dl.js' : 'audio.js', me.src).href;      // 目次では「音声を保存」
             document.head.appendChild(a);
