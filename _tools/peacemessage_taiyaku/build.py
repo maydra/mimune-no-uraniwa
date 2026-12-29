@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""『平和神経』（平和メッセージ 1〜17）の韓日対訳を taiyaku/peacemessage/ に書き出す。
+"""『平和神経』（平和メッセージ 1〜17）の韓日英対訳を taiyaku/peacemessage/ に書き出す。
 
 _tools/heiwakyou_taiyaku/build.py（平和経の対訳）を写して、この本向けに直したもの。行の作り方は同じ。
 ビューアは祝福家庭と理想天国の三か国語対訳（taiyaku/syuku_risoutengoku/index.html）を写し、
@@ -16,6 +16,7 @@ import sys
 from bs4 import BeautifulSoup
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))   # python -I でも隣の frags.py を読む
+import extract_en  # noqa: E402
 import frags  # noqa: E402
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -141,8 +142,9 @@ def rows_of(sec, als, trans):
             merged = []
             for run in runs_all:
                 prev = merged[-1] if merged else None
-                if (prev and prev['g'] is run['g'] and 0 < run['a'] < F
-                        and not SENT_END.match(flat_blk[run['a'] - 1])):
+                # 英語は、非公式訳の所でも行を分けない（行の番号が変わると、読む人のマーカー・しおりがずれる）
+                if (prev and prev['g'] is run['g'] and (L == 'en' or 0 < run['a'] < F
+                        and not SENT_END.match(flat_blk[run['a'] - 1]))):
                     if not prev['kind'] == run['kind'] == 'ai':
                         prev['kind'] = 'mix'
                     prev['items'] = prev['items'] + run['items']
@@ -251,6 +253,12 @@ def cell_of(sec, L, run, r, span, trans, seen_max):
             seg[-1]['t'] += t
         else:
             seg.append({'t': t, 'k': kind})
+    for w in run['g'].get('words', []) if L == 'en' else []:      # 原文に無い語（点線の下線）
+        new = []
+        for x in seg:
+            parts = [x['t']] if x['k'] else re.split(rf'(?<!\w)({re.escape(w)})(?!\w)', x['t'])
+            new += [{'t': t, 'k': 'ow' if i % 2 else x['k']} for i, t in enumerate(parts) if t]
+        seg = new
     c = {'r': r, 'span': span, 't': ''.join(x['t'] for x in seg)}
     if any(x['k'] for x in seg):
         c['seg'] = [{'t': x['t'], x['k']: 1} if x['k'] else {'t': x['t']} for x in seg]
@@ -303,36 +311,39 @@ def patch_viewer(src, with_en=False):
          f'title: "Pyeong Hwa Shin Gyeong — {T_EN}", brand: "Peace Messages Parallel",'),
         ('foot: (links) => `出典: Daum カフェ「천일국 경전방」の各記事（${links}）。`\n'
          '        + `段落の対応づけは文字数から機械的に推定したものです。ずれていたら元記事で確かめてください。`,',
-         'foot: (links) => `出典（${links}）: 韓国語は Daum カフェ「천일국 경전방」の掲示板「4. 평화신경」、日本語はみ旨の裏庭の『平和神経』（平和メッセージ 1〜17）。`\n'
+         'foot: (links) => `出典（${links}）: 韓国語は Daum カフェ「천일국 경전방」の掲示板「4. 평화신경」、日本語はみ旨の裏庭の『平和神経』（平和メッセージ 1〜17）、英語は tparents.org に載っている英語版（11・14・16 は『平和経』の英語版）。`\n'
          '        + `日本語版で省かれている所は、韓国語から訳した非公式訳で補っています（「非公式訳」ボタンで消せます）。`\n'
          '        + `日本語版が中身を書き換えている所と、日本語版にしか無い文には「※」の注を付けました。`,'),
         ('foot: (links) => `출처: 다음 카페 「천일국 경전방」의 각 글 (${links}). `\n'
          '        + `문단 짝짓기는 글자 수를 바탕으로 기계가 추정한 것입니다. 어긋나 보이면 원글에서 확인해 주십시오.`,',
-         'foot: (links) => `출처 (${links}): 한국어는 다음 카페 「천일국 경전방」의 게시판 「4. 평화신경」, 일본어는 미무네노 우라니와의 『平和神経』 (평화메시지 1〜17). `\n'
+         'foot: (links) => `출처 (${links}): 한국어는 다음 카페 「천일국 경전방」의 게시판 「4. 평화신경」, 일본어는 미무네노 우라니와의 『平和神経』 (평화메시지 1〜17), 영어는 tparents.org에 실린 영어판 (11·14·16은 『평화경』의 영어판). `\n'
          '        + `일본어판에서 생략된 부분은 한국어에서 옮긴 비공식 번역으로 채웠습니다 (「비공식 번역」 버튼으로 숨길 수 있습니다). `\n'
          '        + `일본어판이 내용을 바꾼 곳과 일본어판에만 있는 문장에는 「※」 주를 달았습니다.`,'),
         ('foot: (links) => `Source: the posts in the Daum cafe "천일국 경전방" (${links}). `\n'
          '        + `The paragraph pairing is estimated mechanically from text length; if it looks off, check the original post.`,',
-         'foot: (links) => `Sources (${links}): the Korean is from the board "4. 평화신경" in the Daum cafe "천일국 경전방"; the Japanese is the 平和神経 (Peace Messages 1–17) on this site. `\n'
+         'foot: (links) => `Sources (${links}): the Korean is from the board "4. 평화신경" in the Daum cafe "천일국 경전방"; the Japanese is the 平和神経 (Peace Messages 1–17) on this site; the English is the edition posted on tparents.org (for 11, 14 and 16, the English Pyeong Hwa Gyeong). `\n'
          '        + `Passages left out of the Japanese edition are filled with unofficial translations from the Korean (hide them with the Unofficial button). `\n'
          '        + `Notes marked ※ point out where the Japanese edition changes the content, and sentences found only in the Japanese edition.`,'),
         ('wMoved: "⇄印の英語は、対訳のため翻訳版の掲載順から移動してあります",',
-         'wMoved: "⇄印の訳文は、韓国語の順に合わせるため、訳書（日本語版）の順番から移動してあります",\n      wNoEn: "この講演の英語版は見つかっていません（英語の欄は空です）",\n      wFullAi: "この講演の英語版は見つかっていません（英語の欄は全部、韓国語からの非公式訳です）",'),
+         'wMoved: "⇄印の訳文は、韓国語の順に合わせるため、訳書（日本語版）の順番から移動してあります",\n      wNoEn: "この講演の英語は準備中です（英語の欄は空です）",\n      wFullAi: "この講演の英語版は見つかっていません（英語の欄は全部、韓国語からの非公式訳です）",'),
         ('mvTitle: "対訳のため、翻訳版に掲載されていた順番から移動してあります",',
          'mvTitle: "韓国語の順に合わせるため、訳書の順番から移動してあります",\n'
          '      joTag: "日本語版のみの文（点線）", joT: "点線の文は、その欄の訳書（日本語版）にだけあり、韓国語の原文にはありません",\n'
+         '      owTag: "点線の語は韓国語の原文に無い", owT: "この語は韓国語の原文にありません（訳書で足された語です）",\n'
          '      aiSegTag: "色付きの所は非公式訳", aiSegT: "色付きの所は、訳書で省かれていた語句を韓国語から訳した非公式訳です（「非公式訳」ボタンで消せます）",'),
         ('wMoved: "⇄ 표시가 붙은 영어는 대역을 맞추기 위해 번역판의 실린 순서에서 옮긴 것입니다",',
-         'wMoved: "⇄ 표시가 붙은 번역문은 한국어 순서에 맞추기 위해 번역판(일본어판)의 순서에서 옮긴 것입니다",\n      wNoEn: "이 강연의 영어판은 찾지 못했습니다 (영어 칸은 비어 있습니다)",\n      wFullAi: "이 강연의 영어판은 찾지 못했습니다 (영어 칸은 모두 한국어에서 옮긴 비공식 번역입니다)",'),
+         'wMoved: "⇄ 표시가 붙은 번역문은 한국어 순서에 맞추기 위해 번역판(일본어판)의 순서에서 옮긴 것입니다",\n      wNoEn: "이 강연의 영어는 준비 중입니다 (영어 칸은 비어 있습니다)",\n      wFullAi: "이 강연의 영어판은 찾지 못했습니다 (영어 칸은 모두 한국어에서 옮긴 비공식 번역입니다)",'),
         ('mvTitle: "대역을 맞추기 위해, 번역판에 실려 있던 순서에서 옮겼습니다",',
          'mvTitle: "한국어 순서에 맞추기 위해 번역판의 순서에서 옮겼습니다",\n'
          '      joTag: "일본어판에만 있는 문장 (점선)", joT: "점선 문장은 그 칸의 번역판(일본어판)에만 있고 한국어 원문에는 없습니다",\n'
+         '      owTag: "점선 단어는 한국어 원문에 없음", owT: "이 단어는 한국어 원문에 없습니다 (번역판에서 덧붙인 단어입니다)",\n'
          '      aiSegTag: "색 바탕은 비공식 번역", aiSegT: "색 바탕 부분은 번역판에서 생략된 어구를 한국어에서 옮긴 비공식 번역입니다 (「비공식 번역」 버튼으로 숨길 수 있습니다)",'),
         ('wMoved: "English cells marked ⇄ were moved out of the order of the translated post so that they line up",',
-         'wMoved: "Translation cells marked ⇄ were moved out of the order of the Japanese edition to follow the Korean",\n      wNoEn: "No English edition of this speech has been found (the English column is empty)",\n      wFullAi: "No English edition of this speech has been found (the whole English column is an unofficial translation from Korean)",'),
+         'wMoved: "Translation cells marked ⇄ were moved out of the order of the Japanese edition to follow the Korean",\n      wNoEn: "The English of this speech is in preparation (the English column is empty)",\n      wFullAi: "No English edition of this speech has been found (the whole English column is an unofficial translation from Korean)",'),
         ('mvTitle: "Moved out of the order in which it appeared in the translated post, so that it lines up",',
          'mvTitle: "Moved out of the order of the translated edition to follow the Korean",\n'
          '      joTag: "Japanese edition only (dotted)", joT: "Dotted sentences appear only in the translated edition of that column (Japanese), not in the Korean original",\n'
+         '      owTag: "Dotted words: not in the Korean", owT: "This word is not in the Korean original (added in the translated edition)",\n'
          '      aiSegTag: "Shaded: unofficial translation", aiSegT: "Shaded words were left out of the translated edition and are an unofficial translation from the Korean (hide them with the Unofficial button)",'),
         ('if ((s.cells.en || []).some((c) => c.mv)) warn.push(t.wMoved);',
          'if ([...(s.cells.ja || []), ...(s.cells.en || [])].some((c) => c.mv)) warn.push(t.wMoved);\n    if (!s.langs.includes("en") && LANGS.some((L) => L.id === "en")) warn.push(t.wNoEn);\n    if (s.fullAi) warn.push(t.wFullAi);'),
@@ -343,10 +354,12 @@ def patch_viewer(src, with_en=False):
         ('        + (c.mv ? `<span class="mvtag" title="${esc(t.mvTitle)}">${t.mvTag}</span>` : "")\n',
          '        + (c.mv ? `<span class="mvtag" title="${esc(t.mvTitle)}">${t.mvTag}</span>` : "")\n'
          '        + ((c.seg || []).some((g) => g.jo) ? `<span class="mvtag" title="${esc(t.joT)}">${esc(c.jot || t.joTag)}</span>` : "")\n'
+         '        + ((c.seg || []).some((g) => g.ow) ? `<span class="mvtag" title="${esc(t.owT)}">${esc(t.owTag)}</span>` : "")\n'
          '        + ((c.seg || []).some((g) => g.ai) ? `<span class="mvtag aisegtag" title="${esc(t.aiSegT)}">${esc(c.ait || t.aiSegTag)}</span>` : "")\n'),
         ('      + (c.t ? `<span class="body">${esc(c.t)}</span>`',
          '      + (c.t ? `<span class="body">${c.seg ? c.seg.map((g) => g.jo ? g.t.replace(/^(\\s*)([\\s\\S]*)$/, (m, sp, x) =>\n'
          '              `${esc(sp)}<span class="jaonly"><span class="jobadge" title="${esc(t.joT)}">${esc(c.jol || t.joTag)}</span>${esc(x)}</span>`)\n'
+         '          : g.ow ? `<span class="onlyw" title="${esc(t.owT)}">${esc(g.t)}</span>`\n'
          '          : g.ai ? `<span class="aiseg" title="${esc(t.aiSegT)}">${esc(g.t)}</span>` : esc(g.t)).join("") : esc(c.t)}</span>`'),
         ('        out.push((c.ai && !ai ? `〔${AITAG[L.id]}〕\\n` : "") + c.t.trim());',
          '        const body = c.seg ? c.seg.filter((g) => showAI || !g.ai)\n'
@@ -391,7 +404,7 @@ def patch_viewer(src, with_en=False):
         s = s.replace(a, b)
     desc = 'content="韓国語・日本語・英語を段落ごとに並べて読める対訳です。"'
     assert s.count(desc) == 2, s.count(desc)
-    s = s.replace(desc, 'content="『平和神経』（平和メッセージ 1〜17）の韓国語原文と日本語訳を、段落ごとに並べて読める対訳です。"')
+    s = s.replace(desc, 'content="『平和神経』（平和メッセージ 1〜17）の韓国語原文と日本語訳・英語訳を、段落ごとに並べて読める対訳です。"')
     n = s.count('taiyaku/syuku_risoutengoku/index.html')
     assert n == 2, n
     s = s.replace('taiyaku/syuku_risoutengoku/index.html', 'taiyaku/peacemessage/index.html')
@@ -401,6 +414,7 @@ def patch_viewer(src, with_en=False):
     s = s.replace('</style>', '  #brk{display:none}\n'
                   '  .cell .cnote{display:block;margin-top:.6em;font-size:.82em;line-height:1.65;color:var(--muted)}\n'
                   '  .cell .jaonly{text-decoration:underline dotted var(--markline);text-decoration-thickness:2px;text-underline-offset:.3em}\n'
+                  '  .cell .onlyw{text-decoration:underline dotted var(--markline);text-decoration-thickness:2px;text-underline-offset:.3em}\n'
                   '  .cell .jobadge{display:inline-block;font-size:.66em;line-height:1.55;padding:0 .55em;margin-right:.4em;\n'
                   '    border:1px solid var(--markline);border-radius:999px;color:var(--markline);vertical-align:.15em;white-space:nowrap}\n'
                   '  .cell .aiseg{color:var(--muted);background:color-mix(in srgb,var(--mark) 45%,transparent);\n'
@@ -414,31 +428,36 @@ def patch_viewer(src, with_en=False):
 
 
 def main():
-    trans = {'ja': frags.done('ja'), 'en': {}}
+    trans = {L: frags.done(L) for L in ('ja', 'en')}
+    with_en = any((HERE / 'work' / 'align-en').glob('*.json'))
     secs = []
     (OUT / 'data').mkdir(parents=True, exist_ok=True)
     for f in sorted(SEC.glob('*.json')):
-        sec = json.loads(f.read_text(encoding='utf-8'))
+        sec = frags.load_sec(f)
         als = {'ja': json.loads((ALIGN / f.name).read_text(encoding='utf-8'))}
+        en_path = HERE / 'work' / 'align-en' / f.name
+        if en_path.exists():
+            als['en'] = json.loads(en_path.read_text(encoding='utf-8'))
         cells, n = rows_of(sec, als, trans)
         key, num = sec['key'], sec['num']
-        titles = {'ja': sec['title']['ja'], 'ko': sec['title']['ko'], 'en': ''}
+        titles = {'ja': sec['title']['ja'], 'ko': sec['title']['ko'], 'en': sec['title'].get('en', '')}
         header = {'ja': [BOOK['ja'], f'平和メッセージ {num}', sec['title']['ja']],
-                  'ko': [BOOK['ko'], f'평화메시지 {num}', sec['title']['ko']], 'en': []}
+                  'ko': [BOOK['ko'], f'평화메시지 {num}', sec['title']['ko']], 'en': [titles['en']] if titles['en'] else []}
         entry = {'key': key, 'label': f'平和メッセージ {num}',
                  'labels': {'ja': f'平和メッセージ {num}', 'ko': f'평화메시지 {num}', 'en': f'Peace Message {num}'},
                  'titles': titles,
-                 'urls': {'ko': CAFE + str(sec['posts'][0]), 'ja': f'../../peacemessage/{num}.html'},
+                 'urls': {'ko': CAFE + str(sec['posts'][0]), 'ja': f'../../peacemessage/{num}.html',
+                          **({'en': extract_en.url(key)} if titles['en'] else {})},
                  'header': header, 'n': n,
-                 'counts': {L: len(sec.get(L, [])) for L in ('ko', 'ja')},
-                 'langs': [L for L in ('ja', 'ko') if cells.get(L)]}
+                 'counts': {L: len(sec.get(L, [])) for L in ('ko', 'ja', 'en')},
+                 'langs': [L for L in ('en', 'ja', 'ko') if cells.get(L)]}
         secs.append(entry)
         body = json.dumps({'cells': cells}, ensure_ascii=False, separators=(',', ':'))
         (OUT / 'data' / f'{key}.js').write_text(f'window.HD.put("{key}", {body});\n', encoding='utf-8', newline='\n')
     v = datetime.datetime.now().strftime('%Y%m%d%H%M%S')
     book = json.dumps({'sections': secs, 'v': v}, ensure_ascii=False, separators=(',', ':'))
     (OUT / 'book.js').write_text(f'window.HOONDOK = {book};\n', encoding='utf-8', newline='\n')
-    page = patch_viewer(VIEWER.read_text(encoding='utf-8'), False)
+    page = patch_viewer(VIEWER.read_text(encoding='utf-8'), with_en)
     (OUT / 'index.html').write_text(page, encoding='utf-8', newline='\n')
     wait = sum(f.read_text(encoding='utf-8').count('〔訳待ち〕') for f in (OUT / 'data').glob('*.js'))
     print(f'{len(secs)} メッセージを書き出した → {OUT}（訳待ち {wait} か所）')

@@ -242,7 +242,7 @@ try{var c=JSON.parse(localStorage.getItem("dp.theme"));if(c!=="light"&&c!=="dark
   .secnav{display:flex;justify-content:space-between;gap:10px;max-width:1600px;margin:18px auto 40px;padding:0 var(--pad)}
   .secnav button{font:inherit;font-size:14px;padding:8px 14px;border-radius:8px}
 </style>
-<link rel="stylesheet" href="../ui.css?v=202612293">
+<link rel="stylesheet" href="../ui.css?v=202612294">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXQ0QTBYTR"></script>
 <script>
@@ -882,11 +882,12 @@ document.addEventListener("DOMContentLoaded", () => {
     nav.className = "secnav";
     const mk = (id, label) => {
       const b = document.createElement("button");
-      b.textContent = label;
+      b.textContent = label; b.className = id;
       b.onclick = () => { $("#" + id).click(); window.scrollTo({ top: 0 }); };
       return b;
     };
-    nav.append(mk("prev", t.prev), mk("next", t.next));
+    if (idx > 0) nav.append(mk("prev", t.prev));
+    if (idx < data.length - 1) nav.append(mk("next", t.next));
     main.appendChild(nav);
   };
   new MutationObserver(addSecNav).observe($("#body"), { childList: true });

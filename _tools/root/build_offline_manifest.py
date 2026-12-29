@@ -62,6 +62,7 @@ for d in sorted((ROOT / 'taiyaku').iterdir()):
         continue
     files = [d / 'index.html'] + [f for f in (d / 'book.js', d / 'books.js') if f.exists()]
     files += sorted((d / 'data').glob('*.js'))
+    files += sorted((d / 'charts' / 'art').glob('*.png'))   # 原理本体論のチャートの中の絵
     files = [str(f.relative_to(ROOT)).replace('\\', '/') for f in files]
     books['taiyaku/' + d.name] = [f for f in files if f not in untracked]
 

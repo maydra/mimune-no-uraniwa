@@ -22,6 +22,24 @@ SEC = HERE / 'work' / 'sections'
 TRANS = HERE / 'work' / 'trans'
 
 
+def load_sec(path):
+    """節を読み、英語（src/en/NN.txt）があれば sec['en'] に足す。1行1文、空行が段落の切れ目、「# 」は見出し、「## 」は題"""
+    path = pathlib.Path(path)
+    sec = json.loads(path.read_text(encoding='utf-8'))
+    src = HERE / 'src' / 'en' / f'{path.stem}.txt'
+    if src.exists():
+        out, p = [], 1
+        for line in src.read_text(encoding='utf-8').splitlines():
+            if not line.strip():
+                p += 1
+                continue
+            m = re.match(r'(#+) ', line)
+            out.append({'s': len(out) + 1, 'p': p, 't': line[m.end():] if m else line, 'kind': 'head' if m else 'p'})
+        sec['en'] = out
+        sec['title']['en'] = out[0]['t'] if out and out[0]['kind'] == 'head' else ''
+    return sec
+
+
 def flat(s):
     return re.sub(r'\s', '', s)
 
@@ -42,7 +60,7 @@ def items(lang='ja'):
     out = []
     for path in sorted(align_dir(lang).glob('*.json')):
         no = path.stem
-        sec = json.loads((SEC / path.name).read_text(encoding='utf-8'))
+        sec = load_sec(SEC / path.name)
         ja = {x['s']: x['t'] for x in sec.get(lang) or []}
         ko = {x['n']: x['t'] for x in sec['ko']}
         groups = json.loads(path.read_text(encoding='utf-8'))['groups']

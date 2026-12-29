@@ -12,7 +12,7 @@ ui.css・marks.js を直したら V・MARKS を上げて回す。
 import pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-V, MARKS = '202612293', '202612292'
+V, MARKS = '202612294', '202612292'
 LINK = f'<link rel="stylesheet" href="../ui.css?v={V}">'
 SWAP = [
     ('🔗 ${esc(t.link)}', '${esc(t.link)}'),
@@ -29,6 +29,11 @@ SWAP = [
     ('.then(() => toast(okMsg), byExec)', '.then(() => { toast(okMsg); if (window.tkCopied) tkCopied(); }, byExec)'),
     ('toast(ok ? okMsg : failMsg);', 'toast(ok ? okMsg : failMsg), ok && window.tkCopied && tkCopied();'),
     ('>🌐 ', '>'),
+    # 最初の節に「前の節」、最後の節に「次の節」を出さない
+    ('nav.append(mk("prev", t.prev), mk("next", t.next));',
+     'if (idx > 0) nav.append(mk("prev", t.prev));\n    if (idx < data.length - 1) nav.append(mk("next", t.next));'),
+    ('b.textContent = label;\n      b.onclick = () => { $("#" + id).click()',
+     'b.textContent = label; b.className = id;\n      b.onclick = () => { $("#" + id).click()'),
     ('"◀ " + t.prev', 't.prev'),
     ('t.next + " ▶"', 't.next'),
     ('wTag: "⚠ shorter', 'wTag: "Shorter'),
@@ -41,7 +46,7 @@ for f in sorted((ROOT / 'taiyaku').glob('*/index.html')):
         s = re.sub(r'<link rel="stylesheet" href="\.\./ui\.css[^>]*>', LINK, s)
     else:
         s = s.replace('</style>', '</style>' + nl + LINK, 1)
-    for a, b in SWAP:
+    for a, b in ((x.replace("\n", nl), y.replace("\n", nl)) for x, y in SWAP):
         s = s.replace(a, b)
     s = re.sub(r'(\$\("#theme"\)\.textContent = \{[^}]*\}\[theme\];)(?! \$\("#theme"\)\.dataset)',
                r'\1 $("#theme").dataset.i = theme;', s)

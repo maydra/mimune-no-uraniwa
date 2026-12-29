@@ -26,6 +26,9 @@ import pathlib
 import re
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))   # python -I でも隣の frags.py を読む
+import frags  # noqa: E402
+
 HERE = pathlib.Path(__file__).resolve().parent
 SEC = HERE / 'work' / 'sections'
 NAME = {'ja': '日本語', 'en': '英語'}
@@ -40,17 +43,17 @@ def flat(s):
     return re.sub(r'[\s"“”\'‘’]', '', s)
 
 
-def check(no, lang='ja', part=None):
+def check(no, lang='ja', part=None, obj=None):
     """no は節の名前（"0101"）"""
     L, N, M = lang, NAME[lang], MARK[lang]
-    sec = json.loads((SEC / f'{no}.json').read_text(encoding='utf-8'))
+    sec = obj[1] if obj else frags.load_sec(SEC / f'{no}.json')
     path = align_dir(L) / f'{no}.json'
     if part:   # 長い講演を分けて組むとき: work/align-parts/HHNN-P.json。k_range・j_range の中だけを調べる
         path = HERE / 'work' / 'align-parts' / f'{no}-{part}.json'
-    if not path.exists():
+    if not obj and not path.exists():
         return [f'{path.name} が無い'], [], {}
     try:
-        al = json.loads(path.read_text(encoding='utf-8'))
+        al = obj[0] if obj else json.loads(path.read_text(encoding='utf-8'))
     except json.JSONDecodeError as e:
         return [f'JSON が読めない: {e}'], [], {}
     errs, info = [], []
@@ -159,7 +162,7 @@ def main():
     N = NAME[lang]
     nos = sorted(p.stem for p in SEC.glob('*.json')) if arg == 'all' else [arg]
     if arg == 'all' and lang != 'ja':   # 英語は元データのある講演だけ（73講演）
-        nos = [no for no in nos if lang in json.loads((SEC / f'{no}.json').read_text(encoding='utf-8'))]
+        nos = [no for no in nos if lang in frags.load_sec(SEC / f'{no}.json')]
     bad = 0
     rows = []
     for no in nos:

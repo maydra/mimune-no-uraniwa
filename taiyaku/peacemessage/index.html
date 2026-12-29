@@ -6,12 +6,12 @@
 <meta name="color-scheme" content="light dark">
 <script>/* 本文のパースを待たずに配色を決めて、白フラッシュを消す。自分で選んだ憶えが無ければ端末の設定に従う */
 try{var c=JSON.parse(localStorage.getItem("peacemessage.theme"));if(c!=="light"&&c!=="dark")c=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=c;}catch(e){}</script>
-<title>平和神経 韓日対訳</title>
-<meta name="description" content="『平和神経』（平和メッセージ 1〜17）の韓国語原文と日本語訳を、段落ごとに並べて読める対訳です。">
+<title>平和神経 韓日英対訳</title>
+<meta name="description" content="『平和神経』（平和メッセージ 1〜17）の韓国語原文と日本語訳・英語訳を、段落ごとに並べて読める対訳です。">
 <link rel="canonical" href="https://maydra.github.io/mimune-no-uraniwa/taiyaku/peacemessage/index.html"/>
 <meta property="og:type" content="website">
-<meta property="og:title" content="平和神経 韓日対訳">
-<meta property="og:description" content="『平和神経』（平和メッセージ 1〜17）の韓国語原文と日本語訳を、段落ごとに並べて読める対訳です。">
+<meta property="og:title" content="平和神経 韓日英対訳">
+<meta property="og:description" content="『平和神経』（平和メッセージ 1〜17）の韓国語原文と日本語訳・英語訳を、段落ごとに並べて読める対訳です。">
 <meta property="og:url" content="https://maydra.github.io/mimune-no-uraniwa/taiyaku/peacemessage/index.html">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:site_name" content="み旨の裏庭">
@@ -236,17 +236,6 @@ try{var c=JSON.parse(localStorage.getItem("peacemessage.theme"));if(c!=="light"&
     .cell{break-inside:avoid}
     .cell.on{background:none;box-shadow:none}
   }
-  #brk{display:none}
-  .cell .cnote{display:block;margin-top:.6em;font-size:.82em;line-height:1.65;color:var(--muted)}
-  .cell .jaonly{text-decoration:underline dotted var(--markline);text-decoration-thickness:2px;text-underline-offset:.3em}
-  .cell .jobadge{display:inline-block;font-size:.66em;line-height:1.55;padding:0 .55em;margin-right:.4em;
-    border:1px solid var(--markline);border-radius:999px;color:var(--markline);vertical-align:.15em;white-space:nowrap}
-  .cell .aiseg{color:var(--muted);background:color-mix(in srgb,var(--mark) 45%,transparent);
-    border-radius:3px;padding:0 .15em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-  .cell .aisegtag{color:var(--markline)}
-  body.hideai .cell .aiseg,body.hideai .cell .aisegtag{display:none}
-  .cell.hd .body{font-weight:700}
-  .cell.meta .body{font-size:.86em;color:var(--muted)}
   /* 2026-12-07 小さめのバー */
   /* ユーザー「ページ間移動の◀▶もあまり使わなそう」「最小状態で三言語表示非表示できるように」
      「uiぜんたいをもうすこしちっちゃく」。◀▶は隠すだけ（← → のキーと章の選択で動ける）。
@@ -267,8 +256,20 @@ try{var c=JSON.parse(localStorage.getItem("peacemessage.theme"));if(c!=="light"&
   /* 上の◀▶の代わりに、本文の終わりに前後の節へのボタン */
   .secnav{display:flex;justify-content:space-between;gap:10px;max-width:1600px;margin:18px auto 40px;padding:0 var(--pad)}
   .secnav button{font:inherit;font-size:14px;padding:8px 14px;border-radius:8px}
+  #brk{display:none}
+  .cell .cnote{display:block;margin-top:.6em;font-size:.82em;line-height:1.65;color:var(--muted)}
+  .cell .jaonly{text-decoration:underline dotted var(--markline);text-decoration-thickness:2px;text-underline-offset:.3em}
+  .cell .onlyw{text-decoration:underline dotted var(--markline);text-decoration-thickness:2px;text-underline-offset:.3em}
+  .cell .jobadge{display:inline-block;font-size:.66em;line-height:1.55;padding:0 .55em;margin-right:.4em;
+    border:1px solid var(--markline);border-radius:999px;color:var(--markline);vertical-align:.15em;white-space:nowrap}
+  .cell .aiseg{color:var(--muted);background:color-mix(in srgb,var(--mark) 45%,transparent);
+    border-radius:3px;padding:0 .15em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .cell .aisegtag{color:var(--markline)}
+  body.hideai .cell .aiseg,body.hideai .cell .aisegtag{display:none}
+  .cell.hd .body{font-weight:700}
+  .cell.meta .body{font-size:.86em;color:var(--muted)}
 </style>
-<link rel="stylesheet" href="../ui.css?v=202612293">
+<link rel="stylesheet" href="../ui.css?v=202612294">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXQ0QTBYTR"></script>
 <script>
@@ -342,12 +343,13 @@ document.addEventListener("DOMContentLoaded", () => {
   const LANGS = [
     { id: "ko", label: "한국어",  tag: "KO" },
     { id: "ja", label: "日本語",  tag: "JA" },
+    { id: "en", label: "English", tag: "EN" },
   ];
 
   // ---- 画面の言葉。本文の言語（LANGS）とは別で、右上のプルダウンで選ぶ ----
   const UI = {
     ja: {
-      title: "平和神経 韓日対訳", brand: "平和メッセージ 対訳",
+      title: "平和神経 韓日英対訳", brand: "平和メッセージ 対訳",
       secSel: "節を選ぶ", prev: "前の節", next: "次の節",
       openT: "上のバーを出す", closeT: "上のバーをたたむ",
       langsT: "表示する言語", q: "全体から語句を探す",
@@ -381,22 +383,23 @@ document.addEventListener("DOMContentLoaded", () => {
       wShort: (l) => `${l}は投稿されていない部分があります。抜けている所は「—」と出ます`,
       wAisec: (l) => `${l}版はこの節が投稿されていません。${l}の欄は全文が韓国語からの非公式訳です（「非公式訳」ボタンで消せます）`,
       wMoved: "⇄印の訳文は、韓国語の順に合わせるため、訳書（日本語版）の順番から移動してあります",
-      wNoEn: "この講演の英語版は見つかっていません（英語の欄は空です）",
+      wNoEn: "この講演の英語は準備中です（英語の欄は空です）",
       wFullAi: "この講演の英語版は見つかっていません（英語の欄は全部、韓国語からの非公式訳です）",
       spanTag: () => "",
       // ⚠ の一式は英語で出す（briefBox）。ここに w* の文字列は置かない
       mvTag: "⇄ 順番移動",
       mvTitle: "韓国語の順に合わせるため、訳書の順番から移動してあります",
       joTag: "日本語版のみの文（点線）", joT: "点線の文は、その欄の訳書（日本語版）にだけあり、韓国語の原文にはありません",
+      owTag: "点線の語は韓国語の原文に無い", owT: "この語は韓国語の原文にありません（訳書で足された語です）",
       aiSegTag: "色付きの所は非公式訳", aiSegT: "色付きの所は、訳書で省かれていた語句を韓国語から訳した非公式訳です（「非公式訳」ボタンで消せます）",
       noHit: "見つかりませんでした",
       searching: (n) => `${n} 節を読み込んでいます…`,
-      foot: (links) => `出典（${links}）: 韓国語は Daum カフェ「천일국 경전방」の掲示板「4. 평화신경」、日本語はみ旨の裏庭の『平和神経』（平和メッセージ 1〜17）。`
+      foot: (links) => `出典（${links}）: 韓国語は Daum カフェ「천일국 경전방」の掲示板「4. 평화신경」、日本語はみ旨の裏庭の『平和神経』（平和メッセージ 1〜17）、英語は tparents.org に載っている英語版（11・14・16 は『平和経』の英語版）。`
         + `日本語版で省かれている所は、韓国語から訳した非公式訳で補っています（「非公式訳」ボタンで消せます）。`
         + `日本語版が中身を書き換えている所と、日本語版にしか無い文には「※」の注を付けました。`,
     },
     ko: {
-      title: "평화신경 한일 대역", brand: "평화메시지 대역",
+      title: "평화신경 한일영 대역", brand: "평화메시지 대역",
       secSel: "절 고르기", prev: "이전 절", next: "다음 절",
       openT: "위 막대 펴기", closeT: "위 막대 접기",
       langsT: "표시할 언어", q: "전체에서 낱말 찾기",
@@ -430,22 +433,23 @@ document.addEventListener("DOMContentLoaded", () => {
       wShort: (l) => `${l}는 올라오지 않은 부분이 있습니다. 빠진 곳은 「—」로 나옵니다`,
       wAisec: (l) => `${l}판에는 이 절이 올라와 있지 않습니다. ${l} 칸은 전문이 한국어에서 옮긴 비공식 번역입니다 (「비공식 번역」 단추로 숨길 수 있습니다)`,
       wMoved: "⇄ 표시가 붙은 번역문은 한국어 순서에 맞추기 위해 번역판(일본어판)의 순서에서 옮긴 것입니다",
-      wNoEn: "이 강연의 영어판은 찾지 못했습니다 (영어 칸은 비어 있습니다)",
+      wNoEn: "이 강연의 영어는 준비 중입니다 (영어 칸은 비어 있습니다)",
       wFullAi: "이 강연의 영어판은 찾지 못했습니다 (영어 칸은 모두 한국어에서 옮긴 비공식 번역입니다)",
       spanTag: () => "",
       // ⚠ の一式は英語で出す（briefBox）。ここに w* の文字列は置かない
       mvTag: "⇄ 순서 이동",
       mvTitle: "한국어 순서에 맞추기 위해 번역판의 순서에서 옮겼습니다",
       joTag: "일본어판에만 있는 문장 (점선)", joT: "점선 문장은 그 칸의 번역판(일본어판)에만 있고 한국어 원문에는 없습니다",
+      owTag: "점선 단어는 한국어 원문에 없음", owT: "이 단어는 한국어 원문에 없습니다 (번역판에서 덧붙인 단어입니다)",
       aiSegTag: "색 바탕은 비공식 번역", aiSegT: "색 바탕 부분은 번역판에서 생략된 어구를 한국어에서 옮긴 비공식 번역입니다 (「비공식 번역」 버튼으로 숨길 수 있습니다)",
       noHit: "찾지 못했습니다",
       searching: (n) => `${n}개 절을 읽고 있습니다…`,
-      foot: (links) => `출처 (${links}): 한국어는 다음 카페 「천일국 경전방」의 게시판 「4. 평화신경」, 일본어는 미무네노 우라니와의 『平和神経』 (평화메시지 1〜17). `
+      foot: (links) => `출처 (${links}): 한국어는 다음 카페 「천일국 경전방」의 게시판 「4. 평화신경」, 일본어는 미무네노 우라니와의 『平和神経』 (평화메시지 1〜17), 영어는 tparents.org에 실린 영어판 (11·14·16은 『평화경』의 영어판). `
         + `일본어판에서 생략된 부분은 한국어에서 옮긴 비공식 번역으로 채웠습니다 (「비공식 번역」 버튼으로 숨길 수 있습니다). `
         + `일본어판이 내용을 바꾼 곳과 일본어판에만 있는 문장에는 「※」 주를 달았습니다.`,
     },
     en: {
-      title: "Pyeong Hwa Shin Gyeong — Korean–Japanese Parallel", brand: "Peace Messages Parallel",
+      title: "Pyeong Hwa Shin Gyeong — Korean–Japanese–English Parallel", brand: "Peace Messages Parallel",
       secSel: "Choose a section", prev: "Previous section", next: "Next section",
       openT: "Show the toolbar", closeT: "Hide the toolbar",
       langsT: "Languages to show", q: "Search every section",
@@ -479,7 +483,7 @@ document.addEventListener("DOMContentLoaded", () => {
       wShort: (l) => `Part of the ${l} text was never posted. Missing paragraphs show as "—"`,
       wAisec: (l) => `This section was never posted in ${l}. The whole ${l} column is an unofficial translation from the Korean (hide it with the "Unofficial" button)`,
       wMoved: "Translation cells marked ⇄ were moved out of the order of the Japanese edition to follow the Korean",
-      wNoEn: "No English edition of this speech has been found (the English column is empty)",
+      wNoEn: "The English of this speech is in preparation (the English column is empty)",
       wFullAi: "No English edition of this speech has been found (the whole English column is an unofficial translation from Korean)",
       spanTag: () => "",
       wTag: "Shorter than the original",
@@ -492,10 +496,11 @@ document.addEventListener("DOMContentLoaded", () => {
       mvTag: "⇄ moved",
       mvTitle: "Moved out of the order of the translated edition to follow the Korean",
       joTag: "Japanese edition only (dotted)", joT: "Dotted sentences appear only in the translated edition of that column (Japanese), not in the Korean original",
+      owTag: "Dotted words: not in the Korean", owT: "This word is not in the Korean original (added in the translated edition)",
       aiSegTag: "Shaded: unofficial translation", aiSegT: "Shaded words were left out of the translated edition and are an unofficial translation from the Korean (hide them with the Unofficial button)",
       noHit: "Nothing found",
       searching: (n) => `Loading ${n} sections…`,
-      foot: (links) => `Sources (${links}): the Korean is from the board "4. 평화신경" in the Daum cafe "천일국 경전방"; the Japanese is the 平和神経 (Peace Messages 1–17) on this site. `
+      foot: (links) => `Sources (${links}): the Korean is from the board "4. 평화신경" in the Daum cafe "천일국 경전방"; the Japanese is the 平和神経 (Peace Messages 1–17) on this site; the English is the edition posted on tparents.org (for 11, 14 and 16, the English Pyeong Hwa Gyeong). `
         + `Passages left out of the Japanese edition are filled with unofficial translations from the Korean (hide them with the Unofficial button). `
         + `Notes marked ※ point out where the Japanese edition changes the content, and sentences found only in the Japanese edition.`,
     },
@@ -955,11 +960,12 @@ document.addEventListener("DOMContentLoaded", () => {
     nav.className = "secnav";
     const mk = (id, label) => {
       const b = document.createElement("button");
-      b.textContent = label;
+      b.textContent = label; b.className = id;
       b.onclick = () => { $("#" + id).click(); window.scrollTo({ top: 0 }); };
       return b;
     };
-    nav.append(mk("prev", t.prev), mk("next", t.next));
+    if (idx > 0) nav.append(mk("prev", t.prev));
+    if (idx < data.length - 1) nav.append(mk("next", t.next));
     main.appendChild(nav);
   };
   new MutationObserver(addSecNav).observe($("#body"), { childList: true });
@@ -1400,11 +1406,13 @@ document.addEventListener("DOMContentLoaded", () => {
         : L.tag + (c.span > 1 ? ` ${t.spanTag(c.span)}` : "")
         + (c.mv ? `<span class="mvtag" title="${esc(t.mvTitle)}">${t.mvTag}</span>` : "")
         + ((c.seg || []).some((g) => g.jo) ? `<span class="mvtag" title="${esc(t.joT)}">${esc(c.jot || t.joTag)}</span>` : "")
+        + ((c.seg || []).some((g) => g.ow) ? `<span class="mvtag" title="${esc(t.owT)}">${esc(t.owTag)}</span>` : "")
         + ((c.seg || []).some((g) => g.ai) ? `<span class="mvtag aisegtag" title="${esc(t.aiSegT)}">${esc(c.ait || t.aiSegTag)}</span>` : "")
         + (c.w ? `<button class="wtag" aria-expanded="false"
              title="${esc(UI.en.wTagT)}">${UI.en.wTag}</button>` : "")}</span>`
       + (c.t ? `<span class="body">${c.seg ? c.seg.map((g) => g.jo ? g.t.replace(/^(\s*)([\s\S]*)$/, (m, sp, x) =>
               `${esc(sp)}<span class="jaonly"><span class="jobadge" title="${esc(t.joT)}">${esc(c.jol || t.joTag)}</span>${esc(x)}</span>`)
+          : g.ow ? `<span class="onlyw" title="${esc(t.owT)}">${esc(g.t)}</span>`
           : g.ai ? `<span class="aiseg" title="${esc(t.aiSegT)}">${esc(g.t)}</span>` : esc(g.t)).join("") : esc(c.t)}</span>`
              : '<span class="empty">—</span>')
       + (c.w ? briefBox(c.w) : "")

@@ -269,7 +269,7 @@ try{var c=JSON.parse(localStorage.getItem("heiwakyou.theme"));if(c!=="light"&&c!
   .cell.hd .body{font-weight:700}
   .cell.meta .body{font-size:.86em;color:var(--muted)}
 </style>
-<link rel="stylesheet" href="../ui.css?v=202612293">
+<link rel="stylesheet" href="../ui.css?v=202612294">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXQ0QTBYTR"></script>
 <script>
@@ -960,11 +960,12 @@ document.addEventListener("DOMContentLoaded", () => {
     nav.className = "secnav";
     const mk = (id, label) => {
       const b = document.createElement("button");
-      b.textContent = label;
+      b.textContent = label; b.className = id;
       b.onclick = () => { $("#" + id).click(); window.scrollTo({ top: 0 }); };
       return b;
     };
-    nav.append(mk("prev", t.prev), mk("next", t.next));
+    if (idx > 0) nav.append(mk("prev", t.prev));
+    if (idx < data.length - 1) nav.append(mk("next", t.next));
     main.appendChild(nav);
   };
   new MutationObserver(addSecNav).observe($("#body"), { childList: true });
