@@ -12,7 +12,7 @@ ui.css・marks.js を直したら V・MARKS を上げて回す。
 import pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-V, MARKS = '202612301', '202612301'
+V, MARKS = '202612302', '202612302'
 LINK = f'<link rel="stylesheet" href="../ui.css?v={V}">'
 SWAP = [
     ('🔗 ${esc(t.link)}', '${esc(t.link)}'),
