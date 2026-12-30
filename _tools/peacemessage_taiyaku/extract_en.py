@@ -15,9 +15,10 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 RAW = HERE.parents[2] / 'tp-work' / 'raw' / 'moon-talks'
 HEI = HERE.parent / 'heiwakyou_taiyaku' / 'work' / 'sections'
+# 05 は、ユーザーが 2026-12-30 に用意した版（src/en/05.txt を直に置く。ここでは作らない）
 # 番号: (ファイル, 題を直すときの題)
 SRC = {'01': ('sunmyungmoon-060325', None), '02': ('sunmyungmoon-060316a', None), '03': ('sunmyungmoon-060410', None),
-       '04': ('sunmyungmoon-060601', None), '05': ('sunmyungmoon-060613c', None), '06': ('sunmyungmoon-060610', None),
+       '04': ('sunmyungmoon-060601', None), '06': ('sunmyungmoon-060610', None),
        '07': ('hakjahan-060831', "God's Ideal Family and the Kingdom of the Peaceful, Ideal World"), '08': ('sunmyungmoon-061014', None), '09': ('sunmyungmoon-060912a', None),
        '10': ('sunmyungmoon-061121b', None), '12': ('sunmyungmoon-070223', None), '13': ('sunmyungmoon-070317', None),
        '15': ('sunmyungmoon-070704', None), '17': ('sunmyungmoon-090601', 'Establishing the Truly Peaceful World of the True Parent UN')}
@@ -26,7 +27,6 @@ URLS = {
     '02': 'https://www.tparents.org/moon-talks/sunmyungmoon06/sunmyungmoon-060316a.htm',
     '03': 'https://www.tparents.org/moon-talks/sunmyungmoon06/sunmyungmoon-060410.htm',
     '04': 'https://www.tparents.org/moon-talks/sunmyungmoon06/sunmyungmoon-060601.htm',
-    '05': 'https://www.tparents.org/moon-talks/sunmyungmoon06/sunmyungmoon-060613c.htm',
     '06': 'https://www.tparents.org/moon-talks/sunmyungmoon06/sunmyungmoon-060610.htm',
     '07': 'https://www.tparents.org/moon-talks/hakjahanmoon/hakjahan-060831.htm',
     '08': 'https://www.tparents.org/moon-talks/sunmyungmoon06/sunmyungmoon-061014.htm',
@@ -45,7 +45,7 @@ def url(no):
     """画面の英語の題に付けるリンク"""
     if no in HEIWA:
         return f'../heiwakyou/index.html#{HEIWA[no]}'
-    return URLS[no]
+    return URLS.get(no, '')
 
 
 def sents(par):

@@ -401,3 +401,45 @@
   document.addEventListener("visibilitychange", () => { if (document.hidden && armed) save(); });
   window.addEventListener("pagehide", () => { if (armed) save(); });
 })();
+// 全画面（F11 など）のときは上のバーを隠し、右上に小さな矢印だけ出す。押すとバーが下りてくる（2026-12-30、
+// ユーザー「全画面表示のときに上部のヘッダー、右上にちっちゃいプルダウンできるやじるしだけだして非表示できるようにしたい」）。見た目は ui.css の .tk-full
+(() => {
+  const head = document.querySelector("header");
+  if (!head) return;
+  const html = document.documentElement, Q = matchMedia("(display-mode: fullscreen)");
+  const TITLE = { ja: ["上のバーを出す", "上のバーを隠す"], ko: ["위 막대 펴기", "위 막대 숨기기"], en: ["Show the toolbar", "Hide the toolbar"] };
+  let full = false, open = false, anchorT = 0;
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.id = "tk-head";
+  document.body.appendChild(btn);
+  function label() {
+    btn.title = (TITLE[html.lang] || TITLE.ja)[open ? 1 : 0];
+    btn.setAttribute("aria-label", btn.title);
+    btn.setAttribute("aria-expanded", String(open));
+  }
+  function apply() {
+    // バーのすぐ下にある行は、バーが消えれば画面の上端に、戻ればまたバーのすぐ下に来る（スクロール位置は動かさない）。
+    // ビューアの keepPlace も同じ数え方。ブラウザの自動の位置合わせが重なるとバーの高さぶんずれるので、その間だけ切る
+    html.style.overflowAnchor = "none";
+    clearTimeout(anchorT);
+    anchorT = setTimeout(() => { html.style.overflowAnchor = ""; }, 300);
+    html.classList.toggle("tk-full", full);
+    html.classList.toggle("tk-open", full && open);
+    label();
+    html.style.setProperty("--headh", head.offsetHeight + "px");
+  }
+  function sync() {
+    const f = Q.matches || !!document.fullscreenElement;
+    if (f === full) return;
+    full = f; open = false;            // 全画面に入るたびに、隠した状態から始める
+    apply();
+  }
+  btn.onclick = (e) => { e.stopPropagation(); open = !open; apply(); };
+  Q.addEventListener("change", sync);
+  document.addEventListener("fullscreenchange", sync);
+  // 「/」（語句を探す）は、隠しているバーを出してからビューアに渡す
+  window.addEventListener("keydown", (e) => { if (e.key === "/" && full && !open) { open = true; apply(); } }, true);
+  window.addEventListener("taiyaku:paint", label);
+  sync();
+})();

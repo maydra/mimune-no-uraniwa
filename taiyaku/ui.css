@@ -214,3 +214,18 @@ a:hover{text-decoration:underline}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{.cell .tag,.rowno .lk,.secnav{display:none}.cell.ai{background:none}}
+
+/* 全画面のとき: 上のバーを隠し、右上の小さな矢印だけにする（marks.js が .tk-full・.tk-open を付ける）。
+   下ろしたバーは本文に重ねるので、本文は動かない。たたむ矢印（#toggle）は紛れるので出さず、バーは全部の段を見せる */
+#tk-head{display:none}
+.tk-full #tk-head{--i:var(--i-down);position:fixed;top:8px;right:10px;z-index:41;display:grid;place-items:center;width:30px;height:30px;
+  padding:0;border:0;border-radius:8px;background:var(--group);color:var(--muted);opacity:.6;cursor:pointer}
+.tk-full #tk-head:hover,.tk-full #tk-head:focus-visible,.tk-open #tk-head{opacity:1;color:var(--accent)}
+.tk-full #tk-head::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.tk-open #tk-head::before{transform:rotate(180deg)}
+.tk-full header{display:none}
+.tk-full.tk-open header{display:block;position:fixed;left:0;right:0;top:0;box-shadow:0 8px 28px rgba(0,0,0,.14)}
+.tk-full header .bar #toggle{display:none}
+.tk-full #tools.closed{display:block}
+.tk-full header > .bar{padding-right:50px}
+@media print{.tk-full #tk-head{display:none}}

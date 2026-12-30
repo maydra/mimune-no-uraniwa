@@ -22,10 +22,31 @@ SEC = HERE / 'work' / 'sections'
 TRANS = HERE / 'work' / 'trans'
 
 
+def resplit(sec, path):
+    """src/split/NN.json があれば、韓国語のかたまりを組み直す（英語の段落ごとに区切る編。2026-12-30、05 だけ）。
+    1行が新しいかたまり1つ。"8" は元のかたまり8を全部、"3:1-1" は元のかたまり3の1文目から1文目まで"""
+    if not path.exists():
+        return
+    old, used, new = {x['n']: x for x in sec['ko']}, [], []
+    for unit in json.loads(path.read_text(encoding='utf-8')):
+        ts = []
+        for spec in unit:
+            n, _, rng = spec.partition(':')
+            ss = re.split(r'(?<=[.?!])\s+', old[int(n)]['t'])
+            a, b = map(int, rng.split('-')) if rng else (1, len(ss))
+            used += [(int(n), i) for i in range(a, b + 1)]
+            ts.append(' '.join(ss[a - 1:b]) if rng else old[int(n)]['t'])
+        new.append({'n': len(new) + 1, 't': '\n'.join(ts), 'kind': old[int(unit[0].partition(':')[0])]['kind']})
+    want = [(x['n'], i) for x in sec['ko'] for i in range(1, len(re.split(r'(?<=[.?!])\s+', x['t'])) + 1)]
+    assert used == want, f'{path.name}: 韓国語の抜け・重なり・順の違い'
+    sec['ko'] = new
+
+
 def load_sec(path):
     """節を読み、英語（src/en/NN.txt）があれば sec['en'] に足す。1行1文、空行が段落の切れ目、「# 」は見出し、「## 」は題"""
     path = pathlib.Path(path)
     sec = json.loads(path.read_text(encoding='utf-8'))
+    resplit(sec, HERE / 'src' / 'split' / path.name)
     src = HERE / 'src' / 'en' / f'{path.stem}.txt'
     if src.exists():
         out, p = [], 1
