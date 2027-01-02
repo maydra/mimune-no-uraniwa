@@ -134,7 +134,7 @@
         HOME.appendChild(ui); scan().then(draw);
         HOME.addEventListener('toggle', function () { if (HOME.open && !busy) scan().then(draw); });
     }
-    var PART = { 'syuku_&_risoutengoku': '第一〜七章' };      // 本の一部だけのとき、音声のある所
+    var PART = { 'syuku_&_risoutengoku': '第一〜七章', 'mimunetosekai': '序文〜第4章' };      // 本の一部だけのとき、音声のある所
     fetch(new URL('theme/audio-map.json', root)).then(function (r) { return r.json(); }).then(function (m) {
         var books = {}, B = [];
         Object.keys(m).forEach(function (k) {
