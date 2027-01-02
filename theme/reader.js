@@ -28,7 +28,7 @@
     // .dpc-fig・.dpc-note は原理講論の図（dp/charts.js）。出し入れで字数が変わると、しおりの位置がずれる
     var NOT_BODY = 'script,style,nav,rt,rp,.page-nav,.typo-box,#reader-ui,#reader-drawer,#reader-gacha,#reader-font,#reader-hl,#kundoku,.seikon-history,#stacked-header-container,.toc,.hits,.dpc-fig,.dpc-note';
     var TOP = 96;              // 「画面の上」とみなす高さ
-    var MIN_CHARS = 2500;      // これより短いページには出さない
+    var MIN_CHARS = 0;         // 短いページにも出す（バーは小さいので全部につける。2027-01-02 ユーザー決定）
     var STORE = 'reader.pos.';
     var MARKS = 'reader.marks';    // 手で挟むしおり。何か所でも。新しい順
     var RECENT = 'reader.recent';  // ページをまたいだ「最後に読んだ所」。本ごとに1件、新しい順
@@ -2596,7 +2596,7 @@
         // （『み旨と世界』序文は2,459字で閾値に少し届かず、パンくずだけ出ていなかった。2027-01-02）
         var force = !!document.querySelector('meta[name="reader"][content="on"]');
         // 短いページでも、ガチャで来たときは一節に色を付ける
-        if ((total < MIN_CHARS && !force) || GACHA_ONLY) {
+        if (((total < MIN_CHARS || !total) && !force) || GACHA_ONLY) {
             if (lucky) { css(); gacha(); }
             if (!GACHA_ONLY) { typoFormFallback(); pageFontControl(); if (total) userMarks(); }
             else if (MARKS_ONLY && total) userMarks();
