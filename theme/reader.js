@@ -2592,8 +2592,11 @@
         try { krRuby(); } catch (e) { }
         collect();
         var lucky = /[?&]gacha=/.test(location.search);
+        // 短くても本の一章として他章とそろえたいページは <meta name="reader" content="on"> で出す
+        // （『み旨と世界』序文は2,459字で閾値に少し届かず、パンくずだけ出ていなかった。2027-01-02）
+        var force = !!document.querySelector('meta[name="reader"][content="on"]');
         // 短いページでも、ガチャで来たときは一節に色を付ける
-        if (total < MIN_CHARS || GACHA_ONLY) {
+        if ((total < MIN_CHARS && !force) || GACHA_ONLY) {
             if (lucky) { css(); gacha(); }
             if (!GACHA_ONLY) { typoFormFallback(); pageFontControl(); if (total) userMarks(); }
             else if (MARKS_ONLY && total) userMarks();
